@@ -2311,5 +2311,30 @@ function fichaInforme(jid){const j=S.jugadores.find(x=>x.id===jid),e=statsJ(j),e
 {const _j=R.jugadores;R.jugadores=function(){_j.apply(this,arguments);const rows=[...document.querySelectorAll('#app table tr')].slice(1);rows.forEach((r,i)=>{const j=S.jugadores[i],c=r.lastElementChild;if(j&&c&&!c.querySelector('.bficha'))c.insertAdjacentHTML('afterbegin',`<button class="btn alt bficha" style="margin-right:4px" onclick="modalFicha('${j.id}')">Ficha</button>`)})}}
 /* integración temporada con Proponer sesión */
 
+/* ====== v71: ficha enlazada con la convocatoria + informe por WhatsApp al tutor ====== */
+let WA_TEL='',FB=null;
+function telWa(t){let d=String(t||'').replace(/\D/g,'');if(d.length===9&&/^[6-9]/.test(d))d='34'+d;return d}
+function partidoSig(){const hoy=todayS();return(S.partidos||[]).filter(p=>p.fecha>=hoy).sort((a,b)=>(a.fecha+(a.hora||''))<(b.fecha+(b.hora||''))?-1:1)[0]||null}
+function convEstado(p,jid){const c=convP(p,jid);return c==='n'?'No puede venir':c?'Convocado':'No convocado'}
+function convPon(pid,jid,v){const p=S.partidos.find(x=>x.id===pid);if(!p)return;const P=prepDe(p);P.convoc=P.convoc||{};if(v)P.convoc[jid]=1;else delete P.convoc[jid];if(p.conv)p.conv[jid]=v?1:0;save();const j=S.jugadores.find(x=>x.id===jid);const el=document.getElementById('fcEst');if(el)el.innerHTML=fcHtml(j)}
+function fcHtml(j){const p=partidoSig();if(!p)return'<span class="muted">No hay próximo partido en el calendario.</span>';const c=convP(p,j.id),on=c&&c!=='n';return`<b>${esc(p.rival||'Partido')}</b> · ${esc(fechaLarga(p.fecha))}${p.hora?' · '+esc(p.hora):''}<div style="margin:4px 0"><span class="tag${on?' g':' o'}">${esc(convEstado(p,j.id))}</span></div><button type="button" class="btn alt" onclick="convPon('${p.id}','${j.id}',${on?0:1})">${on?'Quitar de la convocatoria':'Convocar'}</button>`}
+{const _mf=modalFicha;modalFicha=function(jid){_mf(jid);const j=S.jugadores.find(x=>x.id===jid);if(!j)return;const row=[...document.querySelectorAll('#modal .row')].find(r=>(r.innerHTML||'').includes('fichaInforme'));if(!row)return;
+ row.insertAdjacentHTML('beforebegin',`<h4 style="margin:12px 0 4px">Próximo partido</h4><div id="fcEst">${fcHtml(j)}</div><h4 style="margin:12px 0 4px">Tutor</h4><div class="row"><div><label>Nombre</label><input id="ftN" value="${esc(j.tutor||'')}" placeholder="Madre, padre o tutor"></div><div><label>Móvil</label><input id="ftT" type="tel" value="${esc(j.tel||'')}" placeholder="600 000 000"></div></div><p class="muted" style="font-size:12px;margin:4px 0">Solo se guarda en tu app y en tu copia de Drive. Pide permiso a las familias para tener su teléfono.</p>`);
+ row.insertAdjacentHTML('afterbegin',`<button type="button" class="btn" onclick="fichaWa('${j.id}')">Enviar informe por WhatsApp al tutor</button>`);
+ if(FB){const h=document.querySelector('#modal .mh');if(h)h.insertAdjacentHTML('afterend',`<button type="button" class="btn alt" style="margin:0 0 8px" onclick="fichaVolver()">Volver a la convocatoria</button>`)}
+ ['ftN','ftT'].forEach(i=>document.getElementById(i).onchange=()=>{j.tutor=document.getElementById('ftN').value.trim();j.tel=document.getElementById('ftT').value.trim();save()})}}
+function fichaVolver(){const b=FB;FB=null;if(b)prepPartido(b)}
+function fichaTexto(j){const e=statsJ(j),eq=S.equipo||'Racing Villaverde',N=t=>(j.notasEv||[]).filter(n=>n.tipo===t).map(n=>'- '+n.txt).join('\n'),p=partidoSig();
+ let t=`Hola${j.tutor?' '+j.tutor:''}, os paso cómo va ${j.nombre} en ${eq} (${S.cat||'Benjamín F-7'}).\n\nAsistencia a entrenos: ${e.pct==null?'sin datos':e.pct+'%'} (${e.ses} entrenos)\nPartidos jugados: ${e.pj} · Minutos: ${e.min}\nGoles: ${e.gol} · Asistencias: ${e.ast}\n`;
+ const f=N('+'),m=N('-');t+=`\nPuntos fuertes:\n${f||'- Seguimos observando.'}\n\nEn qué vamos a trabajar:\n${m||'- Nada especial por ahora.'}\n`;
+ if(p){const c=convP(p,j.id);t+=`\nPróximo partido: ${p.sede==='fuera'?'@ ':'vs '}${p.rival||''}, ${fechaLarga(p.fecha)}${p.hora?' a las '+p.hora:''}. ${c==='n'?'Nos habéis avisado de que no puede venir.':c?convEstado(p,j.id)+'.':'Todavía no está en la convocatoria.'}\n`}
+ return t+'\nLo importante es que disfrute y aprenda. Cualquier duda, me decís.'}
+function fichaWa(jid){const j=S.jugadores.find(x=>x.id===jid);if(!j)return;const n=document.getElementById('ftN'),t=document.getElementById('ftT');if(n){j.tutor=n.value.trim();j.tel=t.value.trim();save()}
+ if(!telWa(j.tel))toast('Sin móvil guardado: elegirás el contacto en WhatsApp');waModal(fichaTexto(j),'Informe para el tutor de '+j.nombre);WA_TEL=telWa(j.tel)}
+{const _wm=waModal;waModal=function(t,ti){WA_TEL='';_wm(t,ti)}}
+waAbrir=function(){const t=document.getElementById('waT').value;window.open('https://wa.me/'+(WA_TEL||'')+'?text='+encodeURIComponent(t),'_blank')};
+/* convocatoria -> ficha */
+{const _pp=prepPartido;prepPartido=function(pid){_pp(pid);document.querySelectorAll('#fprep input[name=conv]').forEach(i=>{if(i.parentNode.querySelector('.bfc'))return;i.parentNode.insertAdjacentHTML('beforeend',`<button type="button" class="btn alt bfc" style="margin-left:auto;padding:2px 8px;font-size:12px" onclick="event.preventDefault();event.stopPropagation();FB='${pid}';prepGuardar('${pid}');modalFicha('${i.value}')">Ficha</button>`)})}}
+
 </script>
 </body></html>

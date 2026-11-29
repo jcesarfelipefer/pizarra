@@ -2401,5 +2401,17 @@ function mcCopiar(){const L=[...(S.sesiones||[])].filter(s=>Object.values(s.part
 function mcCopia(sid){const s=S.sesiones.find(x=>x.id===sid);if(!s)return;const c=JSON.parse(JSON.stringify(s));c.id=id();c.fecha=MC.sel;delete c.asis;delete c.rpe;delete c.ejemplo;delete c.propuesta;S.sesiones.push(c);save();closeModal();R.sesiones();toast('Sesión copiada al '+fmt(MC.sel),()=>{S.sesiones=S.sesiones.filter(x=>x.id!==c.id);save();R.sesiones()})}
 {const _mc=R.sesiones;R.sesiones=function(){_mc.apply(this,arguments);const b=document.getElementById('btnNuevaSes');if(!b||document.getElementById('miniCal'))return;const w=b.parentElement,c=document.createElement('div');c.id='miniCal';c.className='card noprint';c.style.margin='0 0 12px';w.after(c);mcRender()}}
 
+/* v75: al marcar un día, sus sesiones salen primero en la lista */
+function mcOrden(){const l=document.getElementById('lista');if(!l||!MC.sel)return;const ids=new Set((S.sesiones||[]).filter(s=>s.fecha===MC.sel).map(s=>s.id));if(!ids.size)return;
+ const cards=[...l.querySelectorAll(':scope > .card')].filter(c=>ids.has((c.innerHTML.match(/programarSes\('([^']+)'/)||[])[1]));if(!cards.length)return;
+ const H=t=>{const d=document.createElement('h3');d.className='mcH';d.textContent=t;d.style.margin='12px 0 6px';return d};
+ const first=[...l.children].find(c=>c.tagName==='H3'||c.classList.contains('card'));
+ const h1=H('Sesiones del '+fechaLarga(MC.sel)+' ('+cards.length+')');l.insertBefore(h1,first||null);let ref=h1.nextSibling;
+ cards.forEach(c=>{l.insertBefore(c,ref)});
+ const last=cards[cards.length-1],h2=H('Resto de sesiones');last.after(h2);
+ [...l.querySelectorAll(':scope > h3:not(.mcH)')].forEach(h=>{const n=h.nextElementSibling;if(!n||n.tagName==='H3')h.style.display='none'})}
+{const _o=R.sesiones;R.sesiones=function(){_o.apply(this,arguments);mcOrden()}}
+mcSel=function(f){MC.sel=f;const y=window.scrollY;R.sesiones();window.scrollTo(0,y)};
+
 </script>
 </body></html>

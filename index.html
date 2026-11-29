@@ -2413,5 +2413,19 @@ function mcOrden(){const l=document.getElementById('lista');if(!l||!MC.sel)retur
 {const _o=R.sesiones;R.sesiones=function(){_o.apply(this,arguments);mcOrden()}}
 mcSel=function(f){MC.sel=f;const y=window.scrollY;R.sesiones();window.scrollTo(0,y)};
 
+/* v76: día marcado + resto de su semana + resto */
+mcOrden=function(){const l=document.getElementById('lista');if(!l||!MC.sel)return;const d=pd(MC.sel),dow=(d.getDay()+6)%7,lun=addD(MC.sel,-dow),dom=addD(lun,6);
+ const fechaDe=c=>{const m=(c.innerHTML.match(/programarSes\('([^']+)'/)||[])[1],s=(S.sesiones||[]).find(x=>x.id===m);return s?s.fecha+(s.hora||''):null};
+ const cards=[...l.querySelectorAll(':scope > .card')].map(c=>({c,f:fechaDe(c)})).filter(o=>o.f);
+ const dia=cards.filter(o=>o.f.slice(0,10)===MC.sel).sort((a,b)=>a.f<b.f?-1:1),sem=cards.filter(o=>o.f.slice(0,10)!==MC.sel&&o.f.slice(0,10)>=lun&&o.f.slice(0,10)<=dom).sort((a,b)=>a.f<b.f?-1:1);
+ if(!dia.length&&!sem.length)return;
+ const H=t=>{const x=document.createElement('h3');x.className='mcH';x.textContent=t;x.style.margin='12px 0 6px';return x};
+ const first=[...l.children].find(c=>c.tagName==='H3'||c.classList.contains('card'));let ref=first||null;
+ const put=(t,arr)=>{if(!arr.length)return;l.insertBefore(H(t),ref);arr.forEach(o=>l.insertBefore(o.c,ref))};
+ put('Sesiones del '+fechaLarga(MC.sel)+' ('+dia.length+')',dia);
+ put('Resto de la semana, del '+fmt(lun)+' al '+fmt(dom)+' ('+sem.length+')',sem);
+ l.insertBefore(H('Resto de sesiones'),ref);
+ [...l.querySelectorAll(':scope > h3:not(.mcH)')].forEach(h=>{const n=h.nextElementSibling;if(!n||n.tagName==='H3')h.style.display='none'})};
+
 </script>
 </body></html>

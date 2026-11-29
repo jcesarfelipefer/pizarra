@@ -2505,5 +2505,34 @@ w.innerHTML='<div class="card" style="max-width:420px;width:100%"><h3 style="mar
 document.body.appendChild(w);document.getElementById('edAvNo').onclick=()=>w.remove();document.getElementById('edAvSi').onclick=()=>{w.remove();go2()}}
 {const _e=R.editor;R.editor=function(){_e.apply(this,arguments);if(!SESRET)return;const g=document.getElementById('btnAnim')||[...document.querySelectorAll('#app button')].find(b=>(b.getAttribute('onclick')||'').includes('guardarTarea'));if(g&&!document.getElementById('btnVolSes')){const b=document.createElement('button');b.type='button';b.id='btnVolSes';b.className='btn';b.style.marginRight='6px';b.textContent='Guardar y volver a la sesión';b.onclick=()=>{guardarTarea();const m=document.getElementById('edmsg');if(m&&m.textContent)return;const s=SESRET;SESRET=null;go('sesiones');editar('sesiones',s)};g.before(b)}}}
 
+/* ====== v88: Pizarra Jugador (enlace con los datos del jugador) ====== */
+function pjBase(){const u=location.origin+location.pathname.replace(/[^/]*$/,'');return u+'jugador/'}
+function pjTarea(t){const o={t:t.titulo||''};if(t.descripcion)o.d=t.descripcion;if(t.objetivo)o.o=t.objetivo;if(t.espacio)o.e=t.espacio;if(t.material)o.m=t.material;if(t.normas)o.n=t.normas;if(t.variantes)o.v=t.variantes;if(t.consignas)o.c=t.consignas;if((t.els||[]).length){o.f=t.fondo||'medio';o.x=t.els}return o}
+function pjDatos(jid,opt){opt=opt||{};const hoy=todayS(),lim=addD(hoy,opt.dias||14),j=jid?S.jugadores.find(x=>x.id===jid):null;
+ const tar={};const ses=[];
+ S.sesiones.filter(s=>s.fecha>=hoy&&s.fecha<=lim).sort((a,b)=>(a.fecha+(a.hora||''))<(b.fecha+(b.hora||''))?-1:1).slice(0,opt.maxS||6).forEach(s=>{const o={id:s.id,f:s.fecha,h:s.hora||'',d:s.dur||'',o:s.obj||'',m:s.mat||'',p:{}};['c','p','v'].forEach(k=>{o.p[k]=(s.parts?.[k]||[]).map(t=>{const T=tareaDe(t);const r={t:t.t,m:+t.m||0};if(T){r.k=T.id;if(!tar[T.id])tar[T.id]=pjTarea(T)}return r})});ses.push(o)});
+ const pas=S.sesiones.filter(s=>s.fecha<hoy).sort((a,b)=>a.fecha<b.fecha?-1:1).slice(-6).map(s=>({id:s.id,f:s.fecha,h:s.hora||'',o:s.obj||'',a:j&&s.asis?(s.asis[j.id]||''):''}));
+ const par=(S.partidos||[]).slice().sort((a,b)=>a.fecha<b.fecha?-1:1).map(p=>{const P=prepDe(p),o={id:p.id,f:p.fecha,h:p.hora||'',r:p.rival||'',s:p.sede||'',c:p.comp||''};if(p.dur)o.d=p.dur;if(p.gf!==''&&p.gf!=null){o.gf=p.gf;o.gc=p.gc}
+  if(p.fecha>=hoy){o.ci=citaDe(p);o.ca=P.campo||'';o.di=P.dir||'';const mp=mapaUrl(P);if(mp)o.mp=mp;o.ro=[...(P.ropa||[]),...(P.ropaExtra?[P.ropaExtra]:[])];o.eq=P.equip||'';if(P.notas)o.no=P.notas}
+  if(j){const cv=convP(p,j.id);o.cv=cv;if(p.mins&&+p.mins[j.id]>0)o.mi=+p.mins[j.id];if(p.tit&&p.tit[j.id])o.ti=1;if(+(p.gol||{})[j.id])o.go=+p.gol[j.id];if(+(p.ast||{})[j.id])o.as=+p.ast[j.id]}return o});
+ const d={v:1,g:hoy,eq:S.equipo||'Racing Villaverde',cat:S.cat||'',pl:S.jugadores.slice().sort((a,b)=>(+a.dorsal||99)-(+b.dorsal||99)).map(x=>({n:x.nombre,d:x.dorsal,p:x.pos,c:x.cap?1:0})),ses,pas,tar,par};
+ if(j){const e=statsJ(j);d.yo={id:j.id,n:j.nombre,d:j.dorsal,p:j.pos,c:j.cap?1:0,st:e};if(opt.notas){const N=t=>(j.notasEv||[]).filter(n=>n.tipo===t).map(n=>n.txt);d.yo.nf=N('+');d.yo.nm=N('-')}}
+ return d}
+async function pjCodif(d){const js=JSON.stringify(d),b=new TextEncoder().encode(js);let pre='r',buf=b;if(typeof CompressionStream!=='undefined'){const st=new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'));buf=new Uint8Array(await new Response(st).arrayBuffer());pre='z'}
+ let s='';for(let i=0;i<buf.length;i+=8192)s+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return pre+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function pjLink(jid,opt){return pjBase()+'#d='+await pjCodif(pjDatos(jid,opt))}
+let PJ_NOTAS=false;
+function pjTexto(j,link){return`Hola ${j.nombre.split(' ')[0]}, te paso Pizarra Jugador, la app del equipo con los entrenos, los partidos y tu ficha. Ábrela desde este enlace y luego guárdala en la pantalla de inicio del móvil:\n\n${link}\n\nCuando cambie algo te mando un enlace nuevo.`}
+async function pjWa(jid){const j=S.jugadores.find(x=>x.id===jid);if(!j)return;const l=await pjLink(jid,{notas:PJ_NOTAS});const t=pjTexto(j,l);window.open('https://wa.me/'+telWa(j.tel)+'?text='+encodeURIComponent(t),'_blank')}
+async function pjCopia(jid){const l=await pjLink(jid||null,{notas:PJ_NOTAS});try{await navigator.clipboard.writeText(l);toast('Enlace copiado ('+Math.round(l.length/1024*10)/10+' KB)')}catch{prompt('Copia este enlace:',l)}}
+function modalPJ(){const L=S.jugadores.slice().sort((a,b)=>(+a.dorsal||99)-(+b.dorsal||99));
+ openModal(`<div class="mh"><h3>Pizarra Jugador</h3><button class="icon-btn" aria-label="Cerrar" onclick="closeModal()">×</button></div>
+ <p class="muted" style="margin:0 0 10px;font-size:14px">Cada jugador recibe su enlace por WhatsApp y ve los entrenos de las próximas 2 semanas, los partidos, la convocatoria y su ficha. Solo ve su propia ficha. No incluye teléfonos ni datos de tutores. Cuando cambies algo, vuelve a enviar el enlace.</p>
+ <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" id="pjN" ${PJ_NOTAS?'checked':''} onchange="PJ_NOTAS=this.checked" style="width:auto"> Incluir las notas de evaluación (puntos fuertes y a trabajar)</label>
+ <div>${L.map(j=>`<div class="card" style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0;padding:10px 12px"><div><b>${esc(j.dorsal||'-')} · ${esc(j.nombre)}</b><div class="muted" style="font-size:12px">${telWa(j.tel)?'Móvil guardado':'Elegirás el contacto en WhatsApp'}</div></div><div style="display:flex;gap:6px"><button type="button" class="btn sm" style="margin:0" onclick="pjWa('${j.id}')">WhatsApp</button><button type="button" class="btn alt sm" style="margin:0" onclick="pjCopia('${j.id}')">Copiar</button></div></div>`).join('')||'<p class="muted">Añade jugadores primero.</p>'}</div>
+ <div class="row" style="margin-top:10px"><button type="button" class="btn alt" onclick="pjCopia(null)">Copiar enlace del equipo (sin ficha)</button><a class="btn alt" href="${esc(pjBase())}" target="_blank" rel="noopener" style="text-decoration:none">Abrir Pizarra Jugador</a></div>`)}
+{const _j=R.jugadores;R.jugadores=function(){_j.apply(this,arguments);const h=document.querySelector('#app h2');if(h&&!document.getElementById('btnPJ'))h.insertAdjacentHTML('afterend','<button type="button" id="btnPJ" class="btn alt" style="margin:0 0 10px" onclick="modalPJ()">Pizarra Jugador: enviar acceso a los jugadores</button>')}}
+{const _mf=modalFicha;modalFicha=function(jid){_mf(jid);const row=[...document.querySelectorAll('#modal .row')].find(r=>(r.innerHTML||'').includes('fichaWa'));if(row&&!document.getElementById('btnPJf'))row.insertAdjacentHTML('beforeend',`<button type="button" id="btnPJf" class="btn alt" onclick="pjWa('${jid}')">Enviar acceso a Pizarra Jugador</button>`)}}
+
 </script>
 </body></html>

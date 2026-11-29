@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <!-- Pizarra Entrenadores. © 2026 Cesar Felipe Fernández. Todos los derechos reservados. Prohibida su copia, modificación o redistribución sin autorización expresa. -->
-<meta charset="utf-8"><meta name="author" content="Cesar Felipe Fernández"><meta name="copyright" content="© 2026 Cesar Felipe Fernández"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="author" content="Cesar Felipe Fernández"><meta name="copyright" content="© 2026 Cesar Felipe Fernández"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pizarra · Entrenamientos y preparación física</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231f4e8c%27/%3E%3C/svg%3E">
 <script src="vendor/chart.umd.min.js"></script>
@@ -238,7 +238,13 @@ html[data-theme=dark]{--bg:#130a0b;--surface:#1c1113;--surface2:#2b181b;--ink:#f
 #printSes .pf{margin-top:14px;font-size:10px;color:#586a8a;text-align:right}
 @page{size:A4;margin:12mm}}
 </style>
-</head>
+<style id="navMovil">@media(max-width:860px){
+.side{padding:8px 8px calc(22px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+nav button{padding:10px 14px!important;min-height:54px;min-width:64px;font-size:12px!important;gap:4px!important}
+nav button svg{width:24px;height:24px}
+main{padding-bottom:170px!important}
+#toast{bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}}
+</style></head>
 <body>
 <div class="shell"><aside class="side"><div class="brand"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/></svg></i>Pizarra</div><nav id="nav" aria-label="Secciones"></nav><div class="sidefoot"><b>Consejo</b>Registra cada tarea que uses para ver qué trabajas más.<div class="copy" style="margin-top:10px">© 2026 Cesar Felipe Fernández</div></div></aside>
 <div class="content"><div class="topbar"><span class="mbrand">Pizarra</span><span class="sp"></span><span class="chip" id="estado">Cargando…</span><button class="icon-btn" id="theme" aria-label="Cambiar tema" onclick="toggleTheme()"></button></div><main id="app"><div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main><div class="copy">© 2026 Cesar Felipe Fernández. Todos los derechos reservados.</div></div></div><div class="toast" id="toast"></div>

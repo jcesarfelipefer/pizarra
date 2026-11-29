@@ -1399,7 +1399,7 @@ function addLigaRV(){S.partidos=S.partidos||[];let n=0;LIGA_RV.forEach(([j,f,h,r
 function addSesEj(){const n=sesEjemplos();sesFisNueva();sesFis3();sesCal5();save();toast(n?n+' sesiones de ejemplo añadidas':'Ya tienes las sesiones de ejemplo');R[tab]&&R[tab]()}
 function quitarSesEj(){S.sesiones=S.sesiones.filter(x=>!x.ejemplo);save();toast('Sesiones de ejemplo quitadas');R[tab]&&R[tab]()}
 
-applyTheme();nav();cargar().then(()=>{S.tareas=S.tareas||[];S.uso=S.uso||[];S.partidos=S.partidos||[];minimizarJug();sembrar();if(!S.modeloBenj){modeloBenjamin();save()}if(S.ejemplosWeb!==4){const _n=ejemplosWeb();if(_n)save()}if((S.tacEj||0)<4&&addTacEj())save();if(S.sesEj!==2&&sesEjemplos())save();if(!S.sesFis&&sesFisNueva())save();if(!S.sesFis3&&sesFis3())save();if(S.ejOrd!==1){S.ejOrd=1;ordenarEj();save()}if(!S.sesCal5&&sesCal5())save();if(S.cal5F!==1){S.cal5F=1;recolocarCal5();save()}if(!S.plantImp){S.plantImp=1;try{importarPlantilla()}catch(e){}}if(!S.pp28){S.pp28=1;if(addProxPartido())save()}if(S.ligaRV!==1){S.ligaRV=1;addLigaRV();save()}if(S.ejW2!==1){S.ejW2=1;if(ejemplosWeb2())save()}nav();R.inicio()});
+applyTheme();nav();cargar().then(()=>{S.tareas=S.tareas||[];S.uso=S.uso||[];S.partidos=S.partidos||[];minimizarJug();sembrar();if(!S.modeloBenj){modeloBenjamin();save()}if(S.ejemplosWeb!==4){const _n=ejemplosWeb();if(_n)save()}if((S.tacEj||0)<4&&addTacEj())save();if(S.sesEj!==2&&sesEjemplos())save();if(!S.sesFis&&sesFisNueva())save();if(!S.sesFis3&&sesFis3())save();if(S.ejOrd!==1){S.ejOrd=1;ordenarEj();save()}if(!S.sesCal5&&sesCal5())save();if(S.cal5F!==1){S.cal5F=1;recolocarCal5();save()}if(!S.plantImp){S.plantImp=1;try{importarPlantilla()}catch(e){}}if(!S.pp28){S.pp28=1;if(addProxPartido())save()}if(S.ligaRV!==1){S.ligaRV=1;addLigaRV();save()}if(S.ejW2!==1){S.ejW2=1;if(ejemplosWeb2())save()}if(S.hojasAc!==1){S.hojasAc=1;if(ejemplosHojas())save()}nav();R.inicio()});
 
 /*SW_START*/if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}/*SW_END*/
 
@@ -2335,6 +2335,44 @@ function fichaWa(jid){const j=S.jugadores.find(x=>x.id===jid);if(!j)return;const
 waAbrir=function(){const t=document.getElementById('waT').value;window.open('https://wa.me/'+(WA_TEL||'')+'?text='+encodeURIComponent(t),'_blank')};
 /* convocatoria -> ficha */
 {const _pp=prepPartido;prepPartido=function(pid){_pp(pid);document.querySelectorAll('#fprep input[name=conv]').forEach(i=>{if(i.parentNode.querySelector('.bfc'))return;i.parentNode.insertAdjacentHTML('beforeend',`<button type="button" class="btn alt bfc" style="margin-left:auto;padding:2px 8px;font-size:12px" onclick="event.preventDefault();event.stopPropagation();FB='${pid}';prepGuardar('${pid}');modalFicha('${i.value}')">Ficha</button>`)})}}
+
+/* ====== v72: tareas de las hojas ACADEF (foto) en las sesiones del 11, 15 y 18 de diciembre ====== */
+function ejemplosHojas(){
+ const R_=(x,y,t,o)=>({t,x,y,...o});const J=(x,y,n,c)=>R_(x,y,'jug',{c,n});const B=(x,y)=>R_(x,y,'bal');const C=(x,y,c)=>R_(x,y,'con',{c:c||'amarillo'});const T=(x,y,txt,sz)=>R_(x,y,'txt',{txt,sz:sz||22});
+ const Z=(x,y,w,h)=>R_(x,y,'zon',{w,h});const G=(x,y,r)=>R_(x,y,'img',{k:'porteria',r:r||0});
+ const F=(x1,y1,x2,y2,st,c)=>({t:'fle',x1,y1,x2,y2,st:st||'solida',c:c||'blanco'});
+ const base={observaciones:'',categoria:'Benjamín',fondo:'medio',creada:hoy(),editada:hoy(),origen:'Hoja ACADEF del entrenador (foto)'};
+ const A=[500,640,780],xs=[400,600,800,1000];
+ const defs=[
+ {fecha:'2026-12-11',m:15,titulo:'Mando directo: pase corto y control orientado',tipo:'con',tiempo:'12-15 min',espacio:'20 x 15 m (banda)',material:'7 balones, 12 conos',porteros:'2',
+  contenido:'Técnico: pase corto con el interior del pie y control orientado. Estilo: mando directo.',objetivo:'Pase corto con el interior y control orientado.',
+  descripcion:'6 parejas en dos filas enfrentadas a 8-10 m, con un balón por pareja.\n1. Explico y demuestro el gesto: pie de apoyo al lado del balón, golpeo con el interior, tobillo firme y mirar al compañero antes de pasar.\n2. A mi silbato, la fila A pasa y la fila B controla. Con el segundo silbato, devuelve el pase.\n3. Series de 10 pases con cada pierna.\n4. Reto final de 2 min: qué pareja da más pases seguidos sin fallar.\nLos 2 porteros hacen el mismo gesto adaptado junto a la portería.',
+  normas:'Solo se pasa y se controla a la señal del silbato. 10 pases con cada pierna.',variantes:'Control orientado hacia el cono lateral antes de pasar.',correcciones:'Golpeo con el interior y dejad el tobillo duro.',consignas:'Mira al compañero antes de pasar.',indicador:'Parejas con 10 pases seguidos sin fallar.',
+  observaciones:'Feedback masivo y correctivo: "Golpead con el interior y dejad el tobillo duro".',
+  els:[Z(667,375,860,400),...[0,1,2,3,4,5].flatMap(i=>{const x=250+i*160;return[J(x,235,'A','naranja'),J(x,515,'B','azul'),B(x+22,250),F(x,262,x,488,'solida','blanco')]}),C(160,235),C(1180,235),C(160,515),C(1180,515),G(667,90,0),T(667,670,'Fila A pasa y fila B controla; a la señal, devuelve',22)]},
+ {fecha:'2026-12-15',m:20,titulo:'Asignación de tareas: conducción y regate',tipo:'ofe',tiempo:'20 min',espacio:'Medio campo F7',material:'12 balones, conos, maniquí',porteros:'2',
+  contenido:'Técnico: conducción y regate (1c1). Estilo: asignación de tareas.',objetivo:'Conducir y regatear con elección de ritmo y repeticiones.',
+  descripcion:'4 estaciones de 3 jugadores, cada uno con balón, y estación de porteros.\nE1: conducción en zigzag entre 6 conos (interior y exterior, los dos pies).\nE2: conducir 15 m, acelerar 5 m en la zona marcada y frenar con la planta.\nE3: regate al maniquí (recorte, bicicleta o finta) y salir acelerando.\nE4: 1c1 en pasillo de 8 x 12 m. Gana el atacante si cruza la línea conduciendo y después encara al portero.\nCada jugador decide cuántas repeticiones hace y a qué velocidad.',
+  normas:'Cambio de estación a mi aviso. Cada jugador elige ritmo y número de repeticiones.',variantes:'E1 y E2 con dos niveles: conos más juntos o más separados.',correcciones:'Primero levantad la cabeza y luego acelerad.',consignas:'Elige tu ritmo y levanta la cabeza.',indicador:'Todos pasan por las 4 estaciones.',
+  observaciones:'Feedback individual: "Primero levantas la cabeza y luego aceleras".',
+  els:[Z(400,200,500,230),Z(970,200,500,230),Z(400,550,500,230),Z(970,550,500,230),T(400,60,'E1 · Zigzag',22),T(970,60,'E2 · Conducir y acelerar',22),T(400,420,'E3 · Regate al maniquí',22),T(970,420,'E4 · 1c1 en pasillo',22),
+   ...[200,280,360,440,520,600].map((x,i)=>C(x,200)),J(150,235,1,'naranja'),B(165,250),F(150,200,640,200,'zig','blanco'),
+   J(760,235,2,'naranja'),B(775,250),F(760,235,1080,235,'onda','blanco'),C(1060,170),C(1060,300),
+   J(180,575,3,'naranja'),B(195,590),R_(400,550,'cam',{c:'gris'}),F(200,575,620,550,'onda','blanco'),
+   J(760,575,4,'naranja'),J(1130,575,'D','azul'),B(775,590),C(900,490),C(900,640),F(780,575,1010,575,'onda','blanco'),G(1250,550,90)]},
+ {fecha:'2026-12-18',m:20,titulo:'Resolución de problemas: superioridad 2c1 y 3c2',tipo:'def',tiempo:'20 min',espacio:'Medio campo F7 x 2',material:'Balones, petos, conos',porteros:'2 (uno por mitad)',
+  contenido:'Táctico: aprovechar la superioridad numérica en ataque. Estilo: resolución de problemas.',objetivo:'Descubrir cómo aprovechar la superioridad numérica.',
+  descripcion:'Planteo el problema: "Sois dos atacantes contra un defensor y tenéis que marcar. ¿Cómo lo hacéis para que no os pueda parar a los dos?".\n1. Cada pareja tiene 1 min para hablar y probar su idea, sin pistas.\n2. Juegan varias repeticiones y tras cada ronda cuentan qué les ha funcionado (pared, fijar y soltar, cruce...).\n3. Nuevo problema: 3c2. "Ahora el defensor tiene ayuda. ¿Qué cambia?".\n6 jugadores y 1 portero en cada mitad, rotando de atacantes a defensores.',
+  normas:'No doy pistas: vale cualquier solución eficaz. Se rota de atacante a defensor.',variantes:'Paso a 3c2. Gol doble si se marca en menos de 6 segundos.',correcciones:'Refuerzo retardado y puesta en común. Refuerzo al portero cuando decide bien salir o esperar.',consignas:'¿Cómo hacemos para que no pueda parar a los dos?',indicador:'Cada pareja prueba al menos dos soluciones.',
+  observaciones:'Refuerzo retardado y puesta en común. Refuerzo al portero cuando decide bien salir o esperar.',
+  els:[Z(667,375,800,640),G(667,95,0),J(667,100,'P','verde'),J(560,470,1,'naranja'),J(770,500,2,'naranja'),J(660,300,3,'azul'),B(575,485),F(560,470,610,420,'onda','blanco'),F(770,500,770,330,'punteada','blanco'),F(700,260,667,150,'solida','rojo'),T(667,690,'¿Cómo hacemos para que no pueda parar a los dos?',22),J(250,640,4,'naranja'),J(310,640,5,'naranja'),J(1030,640,6,'azul'),T(280,690,'Siguiente pareja',18),T(1030,690,'Siguiente defensor',18)]}
+ ];
+ let n=0;S.tareas=S.tareas||[];
+ defs.forEach(d=>{const{fecha,m,...t0}=d;let t=S.tareas.find(x=>x.titulo===t0.titulo);if(!t){t={id:id(),...base,...t0};S.tareas.push(t);logUso(t,'Añadida desde hoja ACADEF',t.origen)}
+  const s=(S.sesiones||[]).find(x=>x.fecha===fecha);
+  if(s){s.parts=s.parts||{c:[],p:[],v:[]};if(!s.parts.p.some(x=>x.tid===t.id)){s.parts.p.push({t:t.titulo,m,tid:t.id});s.dur=(+s.dur||0)+m;n++}}
+  else{S.sesiones.push({id:id(),fecha,hora:'18:00',dur:m,cat:'Benjamín',obj:t.titulo,micro:'',mat:t.material,parts:{c:[],p:[{t:t.titulo,m,tid:t.id}],v:[]}});n++}});
+ return n}
 
 </script>
 </body></html>

@@ -2447,5 +2447,15 @@ function repGo(f){const r=MC.rep;MC.repGo=1;f();MC.repGo=0;MC.rep=r}
 {const _mp=modalProponer;modalProponer=function(keep){if(!keep&&!MC.repGo)MC.rep=null;return _mp.apply(this,arguments)}}
 {const _mc=mcCopiar;mcCopiar=function(){if(!MC.repGo)MC.rep=null;return _mc.apply(this,arguments)}}
 {const _mn=mcNueva;mcNueva=function(){MC.rep=null;return _mn.apply(this,arguments)}}
+/* v80: editar sesión con vista visual de cada tarea */
+let SESED=null,SESRET=null;
+{const _ed=editar;editar=function(c,i){_ed(c,i);if(c==='sesiones'){SESED=i;const b=document.querySelector('#modal .mbox');if(b)b.style.width='min(760px,100%)'}}}
+function edPrevHtml(tid,uid){const t=(S.tareas||[]).find(x=>x.id===tid);if(!t)return'';const has=(t.els||[]).length;
+ return`<div class="edprev" style="grid-column:1/-1">${has?`<div style="border-radius:10px;overflow:hidden;line-height:0;max-width:520px">${svgTarea(t.els,t.fondo,'ep'+uid,-1)}</div>`:'<div class="muted" style="font-size:12px">Esta tarea aún no tiene dibujo.</div>'}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><button type="button" class="btn alt sm" onclick="edRet('${tid}')">Retocar dibujo</button><button type="button" class="btn alt sm" onclick="edMove(this,-1)">Subir</button><button type="button" class="btn alt sm" onclick="edMove(this,1)">Bajar</button></div></div>`}
+{const _at=addTaskE;addTaskE=function(k,pre){_at(k,pre);if(!pre||!pre.tid)return;const box=document.getElementById('et_'+k),d=box&&box.lastElementChild;if(d&&!d.querySelector('.edprev'))d.insertAdjacentHTML('beforeend',edPrevHtml(pre.tid,Math.random().toString(36).slice(2,7)))}}
+function edMove(btn,dir){const r=btn.closest('.task'),p=r.parentNode;if(dir<0&&r.previousElementSibling)p.insertBefore(r,r.previousElementSibling);else if(dir>0&&r.nextElementSibling)p.insertBefore(r.nextElementSibling,r)}
+function edRet(tid){const f=document.getElementById('fe');if(!f)return;SESRET=SESED;f.requestSubmit();setTimeout(()=>abrirT(tid),60)}
+{const _e=R.editor;R.editor=function(){_e.apply(this,arguments);if(!SESRET)return;const g=document.getElementById('btnAnim')||[...document.querySelectorAll('#app button')].find(b=>(b.getAttribute('onclick')||'').includes('guardarTarea'));if(g&&!document.getElementById('btnVolSes')){const b=document.createElement('button');b.type='button';b.id='btnVolSes';b.className='btn';b.style.marginRight='6px';b.textContent='Guardar y volver a la sesión';b.onclick=()=>{guardarTarea();const m=document.getElementById('edmsg');if(m&&m.textContent)return;const s=SESRET;SESRET=null;go('sesiones');editar('sesiones',s)};g.before(b)}}}
+
 </script>
 </body></html>

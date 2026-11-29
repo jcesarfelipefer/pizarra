@@ -2374,5 +2374,12 @@ function ejemplosHojas(){
   else{S.sesiones.push({id:id(),fecha,hora:'18:00',dur:m,cat:'Benjamín',obj:t.titulo,micro:'',mat:t.material,parts:{c:[],p:[{t:t.titulo,m,tid:t.id}],v:[]}});n++}});
  return n}
 
+/* v73: hoja de impresión con los próximos entrenos primero */
+{const _mi=modalImprimir;modalImprimir=function(){_mi.apply(this,arguments);const box=document.getElementById('impList');if(!box)return;const hoy=todayS(),f=l=>{const s=S.sesiones.find(x=>x.id===l.querySelector('.impck').value);return s?s.fecha+(s.hora||''):''};
+ const ls=[...box.querySelectorAll('label')],prox=ls.filter(l=>f(l).slice(0,10)>=hoy).sort((a,b)=>f(a)<f(b)?-1:1),ant=ls.filter(l=>f(l).slice(0,10)<hoy).sort((a,b)=>f(a)<f(b)?1:-1);
+ const H=t=>{const d=document.createElement('div');d.className='muted';d.style.cssText='font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px 2px';d.textContent=t;return d};
+ box.innerHTML='';if(prox.length){box.appendChild(H('Próximos entrenos ('+prox.length+')'));prox.forEach(l=>box.appendChild(l))}else box.appendChild(H('No hay entrenos próximos'));
+ if(ant.length){box.appendChild(H('Anteriores'));ant.forEach(l=>box.appendChild(l))}const lim=addD(hoy,14);box.querySelectorAll('.impck').forEach(i=>{const x=S.sesiones.find(y=>y.id===i.value);if(x&&x.fecha>lim)i.checked=false});const pp=box.parentElement.querySelector('p.muted');if(pp)pp.textContent='Aparecen primero los próximos entrenos; vienen marcados los preparados de los próximos 14 días. Cada sesión sale en su propia hoja, con los dibujos de las tareas.';box.scrollTop=0}}
+
 </script>
 </body></html>

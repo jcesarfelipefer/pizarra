@@ -394,7 +394,7 @@ case 'txt':return`<g data-i="${i}" transform="translate(${e.x},${e.y})" style="c
 }
 return`<g data-i="${i}" transform="${tr}" style="cursor:move">${b}${sel?`<circle r="${selR(e)}" fill="none" stroke="#ffc000" stroke-width="2.5" stroke-dasharray="5 4"/>`:''}</g>`}
 function svgTarea(els,fondo,P,selIdx){const bg=(FONDOS[fondo]||FONDOS.medio)[1];
-return`<svg viewBox="0 0 1334 750" xmlns="http://www.w3.org/2000/svg"><defs><marker id="${P}k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker><marker id="${P}w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker><marker id="${P}y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc000"/></marker><marker id="${P}o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47b20"/></marker></defs><image href="${bg}" width="1334" height="750" preserveAspectRatio="none"/><g id="${P}layer">${els.map((e,i)=>dEl(e,i,i===selIdx,P)).join('')}</g></svg>`}
+return`<svg class="tsvg" viewBox="0 0 1334 750" xmlns="http://www.w3.org/2000/svg"><defs><marker id="${P}k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker><marker id="${P}w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker><marker id="${P}y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc000"/></marker><marker id="${P}o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47b20"/></marker></defs><image href="${bg}" width="1334" height="750" preserveAspectRatio="none"/><g id="${P}layer">${els.map((e,i)=>dEl(e,i,i===selIdx,P)).join('')}</g></svg>`}
 
 let ed=null;
 function nuevaTarea(){return{id:null,form:{titulo:'',descripcion:'',porteros:'',espacio:'',tiempo:'',material:'',contenido:'',tipo:'',normas:'',observaciones:'',variantes:'',categoria:'',objetivo:'',consignas:'',correcciones:'',indicador:''},fondo:'medio',els:[],sel:null}}
@@ -2518,4 +2518,29 @@ function modalPJ(){const L=S.jugadores.slice().sort((a,b)=>(+a.dorsal||99)-(+b.d
 /* v96: barra inferior se esconde al bajar y reaparece al subir */
 {let y0=window.scrollY,tk=0;window.addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=window.scrollY,d=y-y0,el=document.documentElement;const fin=y+innerHeight>=document.documentElement.scrollHeight-40;if(y<60||fin||d<-6)el.classList.remove('navoc');else if(d>8)el.classList.add('navoc');if(Math.abs(d)>6)y0=y})},{passive:true})}
 </script>
-</body></html>
+<style id="v3css">.v3pill{position:absolute;top:6px;left:6px;z-index:5;display:inline-flex;border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);font:700 11px system-ui,sans-serif;line-height:1;border:0;padding:0;cursor:pointer}
+.v3pill span{padding:6px 9px;color:#475569}.v3pill span.on{background:#2563eb;color:#fff}
+.v3pill.big{top:8px;left:auto;right:10px}.v3pill.big span{padding:7px 13px;font-size:12px}
+.v3hint{position:absolute;left:10px;top:12px;z-index:5;font:600 11px system-ui,sans-serif;color:#fff;background:rgba(15,23,42,.6);padding:4px 8px;border-radius:8px;pointer-events:none}
+.v3rel{position:relative}
+#v3hb{font:800 12px system-ui,sans-serif;width:auto;min-width:38px;padding:0 8px}
+body.v3d :has(>svg.tsvg),#cv.e3d{background:linear-gradient(#2f8de4,#8ec9f7 75%,#d6ebfc)!important;perspective:620px;overflow:hidden}
+[data-theme=dark] body.v3d :has(>svg.tsvg),[data-theme=dark] #cv.e3d{background:linear-gradient(#0f2a63,#1d4a96 75%,#3a6db9)!important}
+body.v3d svg.tsvg,#cv.e3d svg.tsvg{transform:rotateX(30deg) scale(.9);transform-origin:50% 55%;filter:drop-shadow(0 16px 12px rgba(0,0,0,.4));border-radius:8px}
+#cv.e3d svg.tsvg{pointer-events:none}
+body.v3d #cv:not(.e3d){background:#0b1f12!important;perspective:none;overflow:hidden}
+body.v3d #cv:not(.e3d) svg.tsvg{transform:none;filter:none;border-radius:0}
+@media print{body.v3d svg.tsvg{transform:none!important;filter:none!important}body.v3d :has(>svg.tsvg){background:none!important;perspective:none!important}.v3pill,.v3hint{display:none!important}}
+</style><script>(function(){var K='pz-3d',st=null;try{st=localStorage.getItem(K)}catch(e){}
+var on=st!=='0',e3=false;
+function ph(o){return '<span class="'+(o?'':'on')+'">2D</span><span class="'+(o?'on':'')+'">3D</span>'}
+function ap(){document.body.classList.toggle('v3d',on);document.querySelectorAll('.v3pill[data-g]').forEach(function(p){p.innerHTML=ph(on)});var b=document.getElementById('v3hb');if(b)b.textContent=on?'3D':'2D'}
+window.pz3d=function(v){on=(v===undefined)?!on:!!v;try{localStorage.setItem(K,on?'1':'0')}catch(e){}ap()};
+function pill(host,cls){if(host.querySelector(':scope>.v3pill'))return;if(getComputedStyle(host).position==='static')host.classList.add('v3rel');var b=document.createElement('button');b.type='button';b.className='v3pill '+(cls||'');b.setAttribute('data-g','1');b.setAttribute('aria-label','Cambiar vista 2D o 3D');b.innerHTML=ph(on);b.onclick=function(ev){ev.stopPropagation();ev.preventDefault();pz3d()};host.appendChild(b)}
+function scan(){document.querySelectorAll('#anSv,.edprev .th').forEach(function(h){if(h.querySelector('svg.tsvg'))pill(h)});}
+function edUi(){var c=document.getElementById('cv');if(!c)return;c.classList.toggle('e3d',e3);var p=c.parentNode;if(!p.querySelector(':scope>.v3pill.ed')){p.classList.add('v3rel');var b=document.createElement('button');b.type='button';b.className='v3pill big ed';b.onclick=function(){e3=!e3;edUi()};p.appendChild(b)}
+var b2=p.querySelector(':scope>.v3pill.ed');b2.innerHTML=ph(e3);var h=p.querySelector(':scope>.v3hint');if(e3&&!h){h=document.createElement('div');h.className='v3hint';h.textContent='Vista 3D · pasa a 2D para editar';p.appendChild(h)}else if(!e3&&h)h.remove()}
+function hdr(){var th=document.getElementById('theme');if(th&&!document.getElementById('v3hb')){var hb=document.createElement('button');hb.className='icon-btn';hb.id='v3hb';hb.setAttribute('aria-label','Cambiar vista 2D o 3D de las tareas');hb.onclick=function(){pz3d()};th.parentNode.insertBefore(hb,th);ap()}}
+var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;scan();edUi();hdr()},40)}).observe(document.body,{childList:true,subtree:true});
+ap();scan();edUi();hdr()})();
+</script></body></html>

@@ -45,7 +45,7 @@ details.s[open]>summary::after{content:"–"}
 .cu{padding:0 16px 16px}
 .pt{border-left:4px solid var(--brand);padding-left:12px;margin:14px 0 4px}.pt.c{border-color:#e0a21b}.pt.v{border-color:#4f8fc0}.pt h4{font-size:15px}
 .tk{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;margin:8px 0}
-.tk svg{width:100%;height:auto;display:block;border-radius:10px}
+.tk svg{width:100%;height:auto;display:block;border-radius:10px}.tw{border-radius:10px;overflow:hidden}
 .tk h5{margin:8px 0 2px;font-size:15px;font-weight:800}.tk p{margin:3px 0;font-size:14px}
 .nav{transition:transform .28s ease}html.navoc .nav{transform:translateY(calc(100% + 30px))}
 .nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:9999px;box-shadow:0 8px 28px rgba(0,0,0,.14);display:flex;justify-content:space-around;padding:5px}
@@ -113,7 +113,7 @@ case 'txt':return`<g data-i="${i}" transform="translate(${e.x},${e.y})" style="c
 }
 return`<g data-i="${i}" transform="${tr}" style="cursor:move">${b}${sel?`<circle r="${selR(e)}" fill="none" stroke="#ffc000" stroke-width="2.5" stroke-dasharray="5 4"/>`:''}</g>`}
 function svgTarea(els,fondo,P,selIdx){const bg=(FONDOS[fondo]||FONDOS.medio)[1];
-return`<svg viewBox="0 0 1334 750" xmlns="http://www.w3.org/2000/svg"><defs><marker id="${P}k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker><marker id="${P}w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker><marker id="${P}y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc000"/></marker><marker id="${P}o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47b20"/></marker></defs><image href="${bg}" width="1334" height="750" preserveAspectRatio="none"/><g id="${P}layer">${els.map((e,i)=>dEl(e,i,i===selIdx,P)).join('')}</g></svg>`}
+return`<svg class="tsvg" viewBox="0 0 1334 750" xmlns="http://www.w3.org/2000/svg"><defs><marker id="${P}k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker><marker id="${P}w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker><marker id="${P}y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc000"/></marker><marker id="${P}o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47b20"/></marker></defs><image href="${bg}" width="1334" height="750" preserveAspectRatio="none"/><g id="${P}layer">${els.map((e,i)=>dEl(e,i,i===selIdx,P)).join('')}</g></svg>`}
 
 
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -140,7 +140,7 @@ function asisTag(v){return v==='p'?'<span class="tag ok">Asististe</span>':v==='
 function cvTag(c){return c==='n'?'<span class="tag bad">Avisaste que no puedes ir</span>':c?'<span class="tag ok">Estás convocado</span>':'<span class="tag g">Convocatoria pendiente</span>'}
 function tareaH(t){const T=t.k&&D.tar[t.k];let dib='';if(T&&T.x)dib=svgTarea(T.x,T.f||'medio','d'+(++svgN)+'_',-1);
  const L=(a,b)=>b?`<p><b>${a}:</b> ${esc(b)}</p>`:'';
- return`<div class="tk">${T&&T.x&&T.x.length?`<div style="text-align:right;margin-bottom:6px"><button type="button" class="btn sm" onclick="anim('${t.k}')">Animar</button></div>`:''}${dib}<h5>${esc(t.t)} <span class="muted" style="font-weight:600">· ${t.m} min</span></h5>${T?L('Objetivo',T.o)+L('Descripción',T.d)+L('Espacio',T.e)+L('Material',T.m)+L('Normas',T.n)+L('Consignas',T.c)+L('Variantes',T.v):''}</div>`}
+ return`<div class="tk">${T&&T.x&&T.x.length?`<div style="text-align:right;margin-bottom:6px"><button type="button" class="btn sm" onclick="anim('${t.k}')">Animar</button></div>`:''}${dib?'<div class="tw">'+dib+'</div>':''}<h5>${esc(t.t)} <span class="muted" style="font-weight:600">· ${t.m} min</span></h5>${T?L('Objetivo',T.o)+L('Descripción',T.d)+L('Espacio',T.e)+L('Material',T.m)+L('Normas',T.n)+L('Consignas',T.c)+L('Variantes',T.v):''}</div>`}
 const AN={};
 function anBuild(els){const ACT=['jug','cam','ent','com','por','ata'];const init={},kind={};els.forEach((e,i)=>{if(ACT.includes(e.t)||e.t==='bal'){init[i]={x:e.x||0,y:e.y||0};kind[i]=e.t==='bal'?'b':'a'}});
  let hasBall=Object.values(kind).includes('b');const ar=els.map((e,i)=>({e,i})).filter(o=>o.e.t==='fle');
@@ -208,4 +208,29 @@ $('#bTema').onclick=()=>tema(document.documentElement.dataset.theme==='dark'?'li
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* barra inferior: se esconde al bajar */
 {let y0=window.scrollY,tk=0;window.addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=window.scrollY,d=y-y0,el=document.documentElement;const fin=y+innerHeight>=document.documentElement.scrollHeight-40;if(y<60||fin||d<-6)el.classList.remove('navoc');else if(d>8)el.classList.add('navoc');if(Math.abs(d)>6)y0=y})},{passive:true})}
+</script><style id="v3css">.v3pill{position:absolute;top:6px;left:6px;z-index:5;display:inline-flex;border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);font:700 11px system-ui,sans-serif;line-height:1;border:0;padding:0;cursor:pointer}
+.v3pill span{padding:6px 9px;color:#475569}.v3pill span.on{background:#2563eb;color:#fff}
+.v3pill.big{top:8px;left:auto;right:10px}.v3pill.big span{padding:7px 13px;font-size:12px}
+.v3hint{position:absolute;left:10px;top:12px;z-index:5;font:600 11px system-ui,sans-serif;color:#fff;background:rgba(15,23,42,.6);padding:4px 8px;border-radius:8px;pointer-events:none}
+.v3rel{position:relative}
+#v3hb{font:800 12px system-ui,sans-serif;width:auto;min-width:38px;padding:0 8px}
+body.v3d :has(>svg.tsvg),#cv.e3d{background:linear-gradient(#2f8de4,#8ec9f7 75%,#d6ebfc)!important;perspective:620px;overflow:hidden}
+[data-theme=dark] body.v3d :has(>svg.tsvg),[data-theme=dark] #cv.e3d{background:linear-gradient(#0f2a63,#1d4a96 75%,#3a6db9)!important}
+body.v3d svg.tsvg,#cv.e3d svg.tsvg{transform:rotateX(30deg) scale(.9);transform-origin:50% 55%;filter:drop-shadow(0 16px 12px rgba(0,0,0,.4));border-radius:8px}
+#cv.e3d svg.tsvg{pointer-events:none}
+body.v3d #cv:not(.e3d){background:#0b1f12!important;perspective:none;overflow:hidden}
+body.v3d #cv:not(.e3d) svg.tsvg{transform:none;filter:none;border-radius:0}
+@media print{body.v3d svg.tsvg{transform:none!important;filter:none!important}body.v3d :has(>svg.tsvg){background:none!important;perspective:none!important}.v3pill,.v3hint{display:none!important}}
+</style><script>(function(){var K='pz-3d',st=null;try{st=LS.getItem(K)}catch(e){}
+var on=st!=='0',e3=false;
+function ph(o){return '<span class="'+(o?'':'on')+'">2D</span><span class="'+(o?'on':'')+'">3D</span>'}
+function ap(){document.body.classList.toggle('v3d',on);document.querySelectorAll('.v3pill[data-g]').forEach(function(p){p.innerHTML=ph(on)});var b=document.getElementById('v3hb');if(b)b.textContent=on?'3D':'2D'}
+window.pz3d=function(v){on=(v===undefined)?!on:!!v;try{LS.setItem(K,on?'1':'0')}catch(e){}ap()};
+function pill(host,cls){if(host.querySelector(':scope>.v3pill'))return;if(getComputedStyle(host).position==='static')host.classList.add('v3rel');var b=document.createElement('button');b.type='button';b.className='v3pill '+(cls||'');b.setAttribute('data-g','1');b.setAttribute('aria-label','Cambiar vista 2D o 3D');b.innerHTML=ph(on);b.onclick=function(ev){ev.stopPropagation();ev.preventDefault();pz3d()};host.appendChild(b)}
+function scan(){document.querySelectorAll('#anSv,.tw').forEach(function(h){if(h.querySelector('svg.tsvg'))pill(h)});}
+function edUi(){var c=document.getElementById('cv');if(!c)return;c.classList.toggle('e3d',e3);var p=c.parentNode;if(!p.querySelector(':scope>.v3pill.ed')){p.classList.add('v3rel');var b=document.createElement('button');b.type='button';b.className='v3pill big ed';b.onclick=function(){e3=!e3;edUi()};p.appendChild(b)}
+var b2=p.querySelector(':scope>.v3pill.ed');b2.innerHTML=ph(e3);var h=p.querySelector(':scope>.v3hint');if(e3&&!h){h=document.createElement('div');h.className='v3hint';h.textContent='Vista 3D · pasa a 2D para editar';p.appendChild(h)}else if(!e3&&h)h.remove()}
+function hdr(){var tb=document.getElementById('bTema');if(tb&&!document.getElementById('v3hb')){var hb=document.createElement('button');hb.className='ib';hb.id='v3hb';hb.setAttribute('aria-label','Cambiar vista 2D o 3D');hb.onclick=function(){pz3d()};tb.parentNode.insertBefore(hb,tb);ap()}}
+var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;scan();edUi();hdr()},40)}).observe(document.body,{childList:true,subtree:true});
+ap();scan();edUi();hdr()})();
 </script></body></html>

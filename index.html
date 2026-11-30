@@ -2648,6 +2648,6 @@ function hdr(){var th=document.getElementById('theme');if(th&&!document.getEleme
 var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;scan();edUi();hdr()},40)}).observe(document.body,{childList:true,subtree:true});
 ap();scan();edUi();hdr()})();
 </script><script>/* acciones de la tabla de jugadores a la izquierda */
-{const _jl=R.jugadores;R.jugadores=function(){_jl.apply(this,arguments);document.querySelectorAll('#app table').forEach(t=>{if(!t.querySelector('.bficha'))return;t.querySelectorAll('tr').forEach(r=>{if(r.dataset.izq)return;const c=r.children;if(c.length<4)return;r.dataset.izq=1;r.insertBefore(c[c.length-1],c[1])})})}}
+{const _jl=R.jugadores;R.jugadores=function(){_jl.apply(this,arguments);document.querySelectorAll('#app table').forEach(t=>{if(!t.querySelector('.bficha'))return;t.querySelectorAll('tr').forEach(r=>{if(r.dataset.izq)return;const c=r.children;if(c.length<4)return;r.dataset.izq=1;const ac=c[c.length-1];ac.style.whiteSpace='nowrap';ac.querySelectorAll('button,a').forEach(x=>{x.style.cssText+=';display:inline-block;padding:3px 8px;font-size:12px;margin:0 3px 0 0;min-height:0;width:auto'});r.insertBefore(ac,c[1])})})}}
 </script>
 </body></html>

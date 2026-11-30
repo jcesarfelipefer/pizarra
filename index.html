@@ -2647,4 +2647,7 @@ var b2=p.querySelector(':scope>.v3pill.ed');b2.innerHTML=ph(!!e3[k]);var h=p.que
 function hdr(){var th=document.getElementById('theme');if(th&&!document.getElementById('v3hb')){var hb=document.createElement('button');hb.className='icon-btn';hb.id='v3hb';hb.setAttribute('aria-label','Cambiar vista 2D o 3D de las tareas');hb.onclick=function(){pz3d()};th.parentNode.insertBefore(hb,th);ap()}}
 var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;scan();edUi();hdr()},40)}).observe(document.body,{childList:true,subtree:true});
 ap();scan();edUi();hdr()})();
-</script></body></html>
+</script><script>/* acciones de la tabla de jugadores a la izquierda */
+{const _jl=R.jugadores;R.jugadores=function(){_jl.apply(this,arguments);document.querySelectorAll('#app table').forEach(t=>{if(!t.querySelector('.bficha'))return;t.querySelectorAll('tr').forEach(r=>{if(r.dataset.izq)return;const c=r.children;if(c.length<4)return;r.dataset.izq=1;r.insertBefore(c[c.length-1],c[2])})})}}
+</script>
+</body></html>

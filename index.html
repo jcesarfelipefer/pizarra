@@ -2519,6 +2519,7 @@ function pjDatos(jid,opt){opt=opt||{};const hoy=todayS(),lim=addD(hoy,opt.dias||
  const d={v:1,g:hoy,eq:S.equipo||'Racing Villaverde',cat:S.cat||'',pl:S.jugadores.slice().sort((a,b)=>(+a.dorsal||99)-(+b.dorsal||99)).map(x=>({n:x.nombre,d:x.dorsal,p:x.pos,c:x.cap?1:0})),ses,pas,tar,par};
  if(j){const e=statsJ(j);d.yo={id:j.id,n:j.nombre,d:j.dorsal,p:j.pos,c:j.cap?1:0,st:e};{const o=ocJug(j.id);if(o.t||o.pc){d.yo.oc=[Math.round(o.xg*100),o.g,o.t,Math.round(o.xa*100),o.pc,o.as]}}if(opt.notas){const N=t=>(j.notasEv||[]).filter(n=>n.tipo===t).map(n=>n.txt);d.yo.nf=N('+');d.yo.nm=N('-')}}
  {const pl=(S.planes||[]).filter(p=>p.jug==='todos'||(j&&p.jug===j.id));if(pl.length)d.fi=pl.map(p=>({c:p.cap,f:p.fase,e:p.ej,s:p.series,r:p.reps,rc:p.rec,p:p.rpe,d:p.dias,ds:p.desde||'',t:p.jug==='todos'?0:1}))}
+ if(j){const g={};(S.pruebas||[]).filter(p=>p.jug===j.id).forEach(p=>{(g[p.test]??=[]).push([p.fecha,+p.val])});const pr=Object.keys(g).map(t=>({t,d:(PRUEBAS.find(x=>x.n===t)||{d:1}).d,v:g[t].sort((x,y)=>x[0]<y[0]?-1:1).slice(-12)}));if(pr.length)d.pr=pr}
  if(opt.sinTar)d.tar={};
  return d}
 async function pjCodif(d){const js=JSON.stringify(d),b=new TextEncoder().encode(js);let pre='r',buf=b;if(typeof CompressionStream!=='undefined'){const st=new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'));buf=new Uint8Array(await new Response(st).arrayBuffer());pre='z'}

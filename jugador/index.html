@@ -47,6 +47,7 @@ details.s[open]>summary::after{content:"–"}
 .tk{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;margin:8px 0}
 .tk svg{width:100%;height:auto;display:block;border-radius:10px}
 .tk h5{margin:8px 0 2px;font-size:15px;font-weight:800}.tk p{margin:3px 0;font-size:14px}
+.nav{transition:transform .28s ease}html.navoc .nav{transform:translateY(calc(100% + 30px))}
 .nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:9999px;box-shadow:0 8px 28px rgba(0,0,0,.14);display:flex;justify-content:space-around;padding:5px}
 .nav button{border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:9999px;font-size:11px;font-weight:700;min-width:62px}
 .nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -139,7 +140,33 @@ function asisTag(v){return v==='p'?'<span class="tag ok">Asististe</span>':v==='
 function cvTag(c){return c==='n'?'<span class="tag bad">Avisaste que no puedes ir</span>':c?'<span class="tag ok">Estás convocado</span>':'<span class="tag g">Convocatoria pendiente</span>'}
 function tareaH(t){const T=t.k&&D.tar[t.k];let dib='';if(T&&T.x)dib=svgTarea(T.x,T.f||'medio','d'+(++svgN)+'_',-1);
  const L=(a,b)=>b?`<p><b>${a}:</b> ${esc(b)}</p>`:'';
- return`<div class="tk">${dib}<h5>${esc(t.t)} <span class="muted" style="font-weight:600">· ${t.m} min</span></h5>${T?L('Objetivo',T.o)+L('Descripción',T.d)+L('Espacio',T.e)+L('Material',T.m)+L('Normas',T.n)+L('Consignas',T.c)+L('Variantes',T.v):''}</div>`}
+ return`<div class="tk">${T&&T.x&&T.x.some(e=>e.t==='fle')?`<div style="text-align:right;margin-bottom:6px"><button type="button" class="btn sm" onclick="anim('${t.k}')">Animar</button></div>`:''}${dib}<h5>${esc(t.t)} <span class="muted" style="font-weight:600">· ${t.m} min</span></h5>${T?L('Objetivo',T.o)+L('Descripción',T.d)+L('Espacio',T.e)+L('Material',T.m)+L('Normas',T.n)+L('Consignas',T.c)+L('Variantes',T.v):''}</div>`}
+const AN={};
+function anBuild(els){const ACT=['jug','cam','ent','com','por','ata'];const init={},kind={};els.forEach((e,i)=>{if(ACT.includes(e.t)||e.t==='bal'){init[i]={x:e.x||0,y:e.y||0};kind[i]=e.t==='bal'?'b':'a'}});
+ let hasBall=Object.values(kind).includes('b');const ar=els.map((e,i)=>({e,i})).filter(o=>o.e.t==='fle');
+ if(!hasBall&&ar.length){const f=ar.find(o=>['solida','larga','curva','fina'].includes(o.e.st||'solida'))||ar[0];init.g={x:f.e.x1,y:f.e.y1};kind.g='b'}
+ const pos=JSON.parse(JSON.stringify(init));const near=(x,y,k,r)=>{let b=null,bd=1e9;Object.keys(pos).forEach(i=>{if(kind[i]!==k)return;const d=Math.hypot(pos[i].x-x,pos[i].y-y);if(d<bd){bd=d;b=i}});return b!==null&&bd<=r?b:null};
+ let gi=0;const gh=(k,a)=>{const key='h'+(gi++);init[key]={x:a.x,y:a.y};pos[key]={x:a.x,y:a.y};kind[key]=k;return key};
+ const phases=[];let cur=null;
+ ar.forEach(o=>{const e=o.e,st=e.st||'solida',a={x:e.x1,y:e.y1},b={x:e.x2,y:e.y2};const mv=[];const bez=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return st==='curva'?{x:(a.x+b.x)/2-dy*.35,y:(a.y+b.y)/2+dx*.35}:null};
+  if(['solida','larga','curva','fina'].includes(st)){let bl=near(a.x,a.y,'b',90)||near(a.x,a.y,'b',400);if(bl===null)bl=gh('b',a);mv.push({k:bl,from:{...a},to:b,c:bez(a,b)})}
+  else if(st==='punteada'){let ac=near(a.x,a.y,'a',90)||near(a.x,a.y,'a',200);if(ac===null)ac=gh('a',a);mv.push({k:ac,from:{...pos[ac]},to:b})}
+  else{let ac=near(a.x,a.y,'a',90)||near(a.x,a.y,'a',200);if(ac===null)ac=gh('a',a);mv.push({k:ac,from:{...pos[ac]},to:b});const bl=near(pos[ac].x,pos[ac].y,'b',90);if(bl!==null)mv.push({k:bl,from:{...pos[bl]},to:{x:b.x+(b.x>a.x?22:-22),y:b.y+10}})}
+  if(!cur||mv.some(m=>cur.mv.some(c=>c.k===m.k))){cur={mv:[],arrows:[],dur:0};phases.push(cur)}
+  mv.forEach(m=>{m.d=Math.max(.5,Math.hypot(m.to.x-m.from.x,m.to.y-m.from.y)/(st==='punteada'?260:st==='onda'||st==='zig'?200:520));cur.mv.push(m);cur.dur=Math.max(cur.dur,m.d)});cur.arrows.push(o.i);mv.forEach(m=>pos[m.k]={...m.to})});
+ let t=0;phases.forEach(p=>{p.s=t;t+=p.dur+.35});return{init,kind,phases,total:t}}
+function anPos(A,t){const out={};Object.keys(A.init).forEach(k=>{let p=A.init[k];for(const ph of A.phases){const m=ph.mv.find(x=>x.k===k);if(!m)continue;if(t>=ph.s+m.d){p=m.to;continue}if(t>=ph.s){let u=Math.min(1,(t-ph.s)/m.d);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;const f=m.from,o=m.to;if(m.c){const a=1-u;p={x:a*a*f.x+2*a*u*m.c.x+u*u*o.x,y:a*a*f.y+2*a*u*m.c.y+u*u*o.y}}else p={x:f.x+(o.x-f.x)*u,y:f.y+(o.y-f.y)*u}}break}out[k]=p});return out}
+function anLoop(now){if(!document.getElementById('anSv'))return;const dt=(now-AN.last)/1000;AN.last=now;if(AN.run){AN.t+=dt*AN.sp;if(AN.t>AN.A.total+1)AN.t=0}
+ const P=anPos(AN.A,AN.t);Object.keys(P).forEach(k=>{if(/^[gh]/.test(k)){const g=document.getElementById('anGh'+k);if(g)g.setAttribute('transform',`translate(${P[k].x},${P[k].y})`);return}const e=AN.els[k],g=AN.svg.querySelector(`[data-i="${k}"]`);if(g)g.setAttribute('transform',`translate(${P[k].x},${P[k].y}) rotate(${e.r||0}) scale(${e.s||1})`)});
+ AN.A.phases.forEach(ph=>{const act=AN.t>=ph.s&&AN.t<=ph.s+ph.dur+.35;ph.arrows.forEach(i=>{const a=AN.svg.querySelector(`[data-i="${i}"]`);if(a)a.style.opacity=act?'1':'.25'})});AN.raf=requestAnimationFrame(anLoop)}
+function anPlay(){AN.run=!AN.run;document.getElementById('anPl').textContent=AN.run?'Pausar':'Reproducir'}
+function anReset(){AN.t=0}
+
+function anim(k){const T=D.tar&&D.tar[k];if(!T||!T.x)return;const A=anBuild(T.x);if(!A.phases.length){toast('Esta tarea no tiene movimientos para animar');return}
+ cierra();document.body.insertAdjacentHTML('beforeend',`<div class="mod" id="mod" onclick="if(event.target===this)anStop()"><div><h3>${esc(T.t||'Animación')}</h3><div id="anSv">${svgTarea(T.x,T.f||'medio','an_',-1)}</div><p class="muted sm">Animación orientativa construida con las flechas del dibujo.</p><div class="row"><button type="button" class="btn" id="anPl" onclick="anPlay()">Pausar</button><button type="button" class="btn alt" onclick="anReset()">Reiniciar</button><select id="anSp" onchange="AN.sp=+this.value"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></div><div class="row"><button type="button" class="btn alt" onclick="anStop()">Cerrar</button></div></div></div>`);
+ const svg=document.querySelector('#anSv svg');Object.keys(A.init).filter(q=>/^[gh]/.test(q)).forEach(q=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle'),b=A.kind[q]==='b';c.setAttribute('r',b?'11':'14');c.setAttribute('fill',b?'#fff':'#2563eb');c.setAttribute('stroke',b?'#111':'#fff');c.setAttribute('stroke-width','3');c.id='anGh'+q;svg.appendChild(c)});
+ AN.A=A;AN.els=T.x;AN.t=0;AN.sp=1;AN.run=true;AN.last=performance.now();AN.svg=svg;cancelAnimationFrame(AN.raf);AN.raf=requestAnimationFrame(anLoop)}
+function anStop(){cancelAnimationFrame(AN.raf);cierra()}
 const PN={c:['Calentamiento','c'],p:['Parte principal','p'],v:['Vuelta a la calma','v']};
 function sesH(s,open){const d=pd(s.f);const tot=Object.values(s.p||{}).flat().reduce((a,t)=>a+(+t.m||0),0)||s.d;
  return`<details class="s" ${open?'open':''}><summary><div class="fch"><span>${MC[d.getMonth()]}</span><b>${d.getDate()}</b></div><div><b>${rel(s.f)}${s.h?' · '+esc(s.h):''}</b><div class="muted sm">${esc(s.o||'Entrenamiento')}${tot?' · '+tot+' min':''}</div></div></summary><div class="cu">${s.m?`<p class="sm"><b>Material:</b> ${esc(s.m)}</p>`:''}${Object.keys(PN).map(k=>(s.p&&s.p[k]||[]).length?`<div class="pt ${k}"><h4>${PN[k][0]}</h4>${s.p[k].map(tareaH).join('')}</div>`:'').join('')}<div class="row"><button class="btn alt" onclick="avisoEnt('${s.id}')">Avisar al míster que no puedo ir</button></div></div></details>`}
@@ -178,4 +205,6 @@ function tema(t){document.documentElement.dataset.theme=t;LS.setItem('pj-tema',t
 $('#bTema').onclick=()=>tema(document.documentElement.dataset.theme==='dark'?'light':'dark');
 (async()=>{if(/#d=/.test(location.hash)){try{await cargaLink(location.href);history.replaceState(null,'',location.pathname+location.search);toast('Datos actualizados')}catch(e){toast(e.message||'Enlace no válido')}}render()})();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* barra inferior: se esconde al bajar */
+{let y0=window.scrollY,tk=0;window.addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=window.scrollY,d=y-y0,el=document.documentElement;const fin=y+innerHeight>=document.documentElement.scrollHeight-40;if(y<60||fin||d<-6)el.classList.remove('navoc');else if(d>8)el.classList.add('navoc');if(Math.abs(d)>6)y0=y})},{passive:true})}
 </script></body></html>

@@ -2870,4 +2870,15 @@ function tacHoriz(els,nombre,re){if(_hz){tacHorizCerrar()}
  try{const d=document.documentElement;const r=d.requestFullscreen&&d.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch{}}).catch(()=>{})}catch{}}
 document.addEventListener('pointerup',()=>{setTimeout(tacHorizAuto,0)});
 </script>
-<style id="jgbcss">.jgc{border:2px solid #2563eb}[data-theme=dark] .jgc{border-color:#3b82f6}</style></body></html>
+<style id="jgbcss">.jgc{border:2px solid #2563eb}[data-theme=dark] .jgc{border-color:#3b82f6}</style><style id="prtcss">#btnPrt{display:inline-grid;place-items:center}#prtHead{display:none}@media print{#btnPrt,.v3pill,.v3hint,#tacFull,.modal-bg{display:none!important}#prtHead{display:block;font-size:12px;color:#475569;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #2563eb}.content{padding:0!important;margin:0!important}main#app{padding:0!important;max-width:none!important}.card,.jgc,.hrc,.plc{break-inside:avoid;box-shadow:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+<script id="prtjs">{
+const ic='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>';
+window.imprimirPantalla=function(){const app=document.getElementById('app');let hd=document.getElementById('prtHead');if(!hd){hd=document.createElement('div');hd.id='prtHead';app.parentNode.insertBefore(hd,app)}
+ const act=document.querySelector('.side .on,.side [aria-current]'),tt=(document.querySelector('#app h2')||{}).textContent||(act?act.textContent:'Pizarra');
+ hd.textContent=['Pizarra',S.equipo,tt.trim()].filter(Boolean).join(' · ')+' · '+new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+ const root=document.documentElement,old=root.dataset.theme;if(old==='dark')root.dataset.theme='light';
+ const fin=()=>{if(old==='dark')root.dataset.theme='dark';window.removeEventListener('afterprint',fin)};window.addEventListener('afterprint',fin);setTimeout(()=>window.print(),250)};
+function put(){const tb=document.querySelector('.topbar');if(!tb||document.getElementById('btnPrt'))return;const b=document.createElement('button');b.type='button';b.id='btnPrt';b.className='icon-btn noprint';b.setAttribute('aria-label','Imprimir esta pantalla');b.title='Imprimir';b.innerHTML=ic;b.onclick=imprimirPantalla;const th=document.getElementById('theme');tb.insertBefore(b,th||null)}
+put();setInterval(put,1500);
+}</script>
+</body></html>

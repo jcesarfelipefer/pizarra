@@ -400,4 +400,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&H&&!document.getEle
 {const v0=vInicio;vInicio=function(){let s=v0();if(!(D&&(D.ta||[]).length))return s;const card=`<div class="card fisc" onclick="ir('tac')"><div class="fisi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/></svg></div><div><p class="lab" style="margin:0">Tácticas</p><h3 style="margin:2px 0 0">${D.ta.length} jugada${D.ta.length>1?'s':''} de tu equipo</h3></div><b class="fisg">&rsaquo;</b></div>`;const k='</div><div class="igr">';const n=s.lastIndexOf(k);return n<0?s:s.slice(0,n)+card+s.slice(n)}}
 }
 </script>
+<style id="prjcss">#bPrt{display:inline-grid;place-items:center}#prjHead{display:none}@media print{.top,#nav,nav,#bPrt,.v3pill,.v3hint,.toast,#toast,#ptFull,.mod{display:none!important}#prjHead{display:block;font-size:12px;color:#475569;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #2563eb}body{background:#fff!important}#app,#app.wide{padding:0!important;max-width:none!important;margin:0!important}.ig{display:block!important}.ig>*{margin-bottom:12px}.igr .card,.igr{break-inside:auto!important}.card{break-inside:avoid;box-shadow:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+<script id="prjjs">{
+const ic='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>';
+window.imprimirPj=function(){const app=document.getElementById('app');let hd=document.getElementById('prjHead');if(!hd){hd=document.createElement('div');hd.id='prjHead';app.parentNode.insertBefore(hd,app)}
+ const tt=(app.querySelector('h2')||{}).textContent||'';hd.textContent=['Pizarra Jugador',D&&D.eq,D&&D.yo&&D.yo.n,tt.trim(),new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(' · ');
+ const root=document.documentElement,old=root.dataset.theme;if(old==='dark')root.dataset.theme='light';
+ const fin=()=>{if(old==='dark')root.dataset.theme='dark';window.removeEventListener('afterprint',fin)};window.addEventListener('afterprint',fin);setTimeout(()=>window.print(),250)};
+function put(){const t=document.getElementById('bTema');if(!t||document.getElementById('bPrt'))return;const b=document.createElement('button');b.type='button';b.className='ib';b.id='bPrt';b.setAttribute('aria-label','Imprimir esta pantalla');b.innerHTML=ic;b.onclick=imprimirPj;t.parentNode.insertBefore(b,t)}
+put();setInterval(put,1500);
+}</script>
 </body></html>

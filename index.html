@@ -2927,4 +2927,20 @@ var _d=R.datos;R.datos=function(){_d();var a=document.getElementById('app');if(!
  c.innerHTML='<h3>Cambiar de móvil sin perder nada</h3><p class="muted">Tus datos viven solo en este dispositivo. Haz una copia antes de cambiar de móvil, borrar el navegador o desinstalar la app.</p><ol><li>En el móvil de siempre, pulsa Exportar copia y guarda el archivo en Archivos, Drive o te lo envías por correo.</li><li>En el móvil nuevo, abre Pizarra, entra en Datos y pulsa Importar copia.</li><li>Elige el archivo y confirma.</li></ol><div class="cbn"><button class="btn" onclick="exp()">Exportar copia</button><label class="btn alt" style="display:inline-block">Importar copia<input type="file" accept=".json,application/json" hidden onchange="imp(this)"></label></div><p class="cbs muted">'+(u?'Última copia: '+u+'.':'Todavía no has hecho ninguna copia en este dispositivo.')+' Ahora mismo hay '+cuenta(S)+'.</p>';
  var t=a.querySelector('.allt')||a.querySelector('.hero,.hdr');if(t)t.after(c);else a.prepend(c)};
 })();</script>
+<style id="cbacss">.cbav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:2px solid #2563eb;background:#eef4ff;border-radius:16px;padding:12px 14px;margin:0 0 14px}.cbav>div{flex:1 1 220px;font-size:14px;line-height:1.4}.cbav b{display:block;font-size:15px}.cbav .bs{display:flex;gap:8px;flex-wrap:wrap}[data-theme=dark] .cbav{background:#0e1a38;border-color:#3b82f6}@media print{.cbav{display:none!important}}</style>
+<script id="cbajs">(function(){
+var LK='pizarra-lastexp',FK='pizarra-firstseen',PK='pizarra-avisocopia',DIAS=30,MS=864e5;
+try{if(!localStorage.getItem(FK))localStorage.setItem(FK,Date.now())}catch(e){}
+function lee(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}}
+window.cbaPosp=function(){try{localStorage.setItem(PK,Date.now())}catch(e){}var e=document.querySelector('.cbav');if(e)e.remove()};
+window.cbaInfo=function(){
+ var hay=(S.jugadores||[]).length+(S.sesiones||[]).length+(S.partidos||[]).length>0;if(!hay)return null;
+ var ref=lee(LK)||lee(FK)||Date.now(),d=Math.floor((Date.now()-ref)/MS);
+ if(d<=DIAS)return null;if(Date.now()-lee(PK)<7*MS)return null;
+ return {d:d,nunca:!lee(LK)}};
+var _i=R.inicio;R.inicio=function(){var r=_i.apply(this,arguments);try{var a=document.getElementById('app'),f=cbaInfo();if(a&&f&&!a.querySelector('.cbav')){
+ var c=document.createElement('div');c.className='cbav noprint';
+ c.innerHTML='<div><b>Haz una copia de seguridad</b>'+(f.nunca?'Todavía no has hecho ninguna copia y llevas más de '+DIAS+' días usando la app.':'Tu última copia tiene '+f.d+' días.')+' Si cambias de móvil o borras el navegador, perderías tus datos.</div><div class="bs" style="flex:0 0 auto"><button class="btn" onclick="exp().then(function(){if(!cbaInfo()){var e=document.querySelector(\'.cbav\');if(e)e.remove()}})">Exportar ahora</button><button class="btn alt" onclick="cbaPosp()">Recordármelo en 7 días</button></div>';
+ var t=a.querySelector('.hero,.hdr');if(t)t.after(c);else a.prepend(c)}}catch(e){}return r};
+})();</script>
 </body></html>

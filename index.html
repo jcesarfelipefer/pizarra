@@ -2901,4 +2901,30 @@ R.reglamentos=function(){if(typeof killCharts==='function')killCharts();
 .astab{border-spacing:0 6px!important}.astab td{border:solid #2563eb!important;border-width:2px 0!important}.astab td:first-child{border-left-width:2px!important;border-radius:12px 0 0 12px}.astab td:last-child{border-right-width:2px!important;border-radius:0 12px 12px 0}[data-theme=dark] .astab td{border-color:#3b82f6!important}</style>
 <style id="calbcss">.ev{border:2px solid #2563eb!important}[data-theme=dark] .ev{border-color:#3b82f6!important}</style>
 <style id="calb2css">.agr{border-top:2px solid #2563eb!important;border-right:2px solid #2563eb!important;border-bottom:2px solid #2563eb!important}[data-theme=dark] .agr{border-top-color:#3b82f6!important;border-right-color:#3b82f6!important;border-bottom-color:#3b82f6!important}</style>
+<style id="expcss">.cbk{border:2px solid #2563eb!important}[data-theme=dark] .cbk{border-color:#3b82f6!important}.cbk ol{margin:8px 0 12px 18px;padding:0;line-height:1.55}.cbk .cbn{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.cbk .cbs{font-size:13px;margin-top:10px}</style>
+<script id="expjs">(function(){
+var LK='pizarra-lastexp';
+function cuenta(d){return (d.jugadores||[]).length+' jugadores, '+(d.sesiones||[]).length+' sesiones, '+(d.partidos||[]).length+' partidos'}
+function ult(){try{var t=localStorage.getItem(LK);return t?new Date(+t).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):null}catch(e){return null}}
+window.exp=async function(){
+ var f=new Date(),n='pizarra-copia-'+f.toISOString().slice(0,10)+'.json';
+ var env={app:'pizarra',v:1,fecha:f.toISOString(),datos:S};
+ var b=new Blob([JSON.stringify(env)],{type:'application/json'});
+ try{var file=new File([b],n,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file],title:'Copia de Pizarra'});try{localStorage.setItem(LK,Date.now())}catch(e){}toast('Copia lista');if(tab==='datos')R.datos();return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();
+ try{localStorage.setItem(LK,Date.now())}catch(e){}toast('Copia descargada: '+n);if(tab==='datos')R.datos()};
+window.imp=function(i){
+ var fl=i.files&&i.files[0];if(!fl)return;var r=new FileReader();
+ r.onload=function(){var d;try{d=JSON.parse(r.result);if(d&&d.app==='pizarra'&&d.datos)d=d.datos;if(!d||typeof d!=='object'||!(Array.isArray(d.jugadores)||Array.isArray(d.sesiones)||Array.isArray(d.partidos)))throw 0}catch(e){toast('El archivo no es una copia de Pizarra');i.value='';return}
+  if(!confirm('Vas a sustituir los datos de este móvil ('+cuenta(S)+') por los de la copia ('+cuenta(d)+'). ¿Continuar?')){i.value='';return}
+  try{localStorage.setItem('pizarra-antes-import',JSON.stringify(S))}catch(e){}
+  Object.keys(d).forEach(function(k){S[k]=d[k]});save();i.value='';toast('Datos importados');R.datos()};
+ r.readAsText(fl)};
+var _d=R.datos;R.datos=function(){_d();var a=document.getElementById('app');if(!a)return;var u=ult();
+ var c=document.createElement('div');c.className='card cbk';c.style.marginBottom='16px';
+ c.innerHTML='<h3>Cambiar de móvil sin perder nada</h3><p class="muted">Tus datos viven solo en este dispositivo. Haz una copia antes de cambiar de móvil, borrar el navegador o desinstalar la app.</p><ol><li>En el móvil de siempre, pulsa Exportar copia y guarda el archivo en Archivos, Drive o te lo envías por correo.</li><li>En el móvil nuevo, abre Pizarra, entra en Datos y pulsa Importar copia.</li><li>Elige el archivo y confirma.</li></ol><div class="cbn"><button class="btn" onclick="exp()">Exportar copia</button><label class="btn alt" style="display:inline-block">Importar copia<input type="file" accept=".json,application/json" hidden onchange="imp(this)"></label></div><p class="cbs muted">'+(u?'Última copia: '+u+'.':'Todavía no has hecho ninguna copia en este dispositivo.')+' Ahora mismo hay '+cuenta(S)+'.</p>';
+ var t=a.querySelector('.allt')||a.querySelector('.hero,.hdr');if(t)t.after(c);else a.prepend(c)};
+})();</script>
 </body></html>

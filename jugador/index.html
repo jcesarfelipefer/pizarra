@@ -410,4 +410,19 @@ window.imprimirPj=function(){const app=document.getElementById('app');let hd=doc
 function put(){const t=document.getElementById('bTema');if(!t||document.getElementById('bPrt'))return;const b=document.createElement('button');b.type='button';b.className='ib';b.id='bPrt';b.setAttribute('aria-label','Imprimir esta pantalla');b.innerHTML=ic;b.onclick=imprimirPj;t.parentNode.insertBefore(b,t)}
 put();setInterval(put,1500);
 }</script>
-<style id="eqbcss">.eqj{border:2px solid #2563eb}[data-theme=dark] .eqj{border-color:#3b82f6}.eqj.me{outline:0;box-shadow:0 0 0 3px rgba(37,99,235,.35)}</style></body></html>
+<style id="eqbcss">.eqj{border:2px solid #2563eb}[data-theme=dark] .eqj{border-color:#3b82f6}.eqj.me{outline:0;box-shadow:0 0 0 3px rgba(37,99,235,.35)}</style>
+<style id="pjrcss">
+.card.pr2{border:2px solid #2563eb!important}.pr2 .prb{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:14px}.pr2 .prb div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--muted,#5a6a85)}.pr2 .prb i{display:block;width:100%;max-width:26px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#3d7bff,#1f55e6)}.pr2 .prb b{font-size:11px;color:var(--ink);margin-bottom:2px}
+.pr2 .prd{display:flex;gap:14px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(127,127,127,.25)}.pr2 .prd svg{width:92px;height:92px;flex:0 0 auto}.pr2 .prl{font-size:13px;display:grid;gap:3px}.pr2 .prl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.pr2 .prm{display:flex;gap:10px;margin-bottom:6px}.pr2 .prm div{flex:1;background:rgba(37,99,235,.08);border-radius:10px;padding:8px;text-align:center}.pr2 .prm b{display:block;font-size:22px}.pr2 .prm small{font-size:11px;color:var(--muted,#5a6a85)}
+[data-theme=dark] .card.pr2{border-color:#3b82f6!important}[data-theme=dark] .pr2 .prm div{background:rgba(59,130,246,.16)}
+</style>
+<script id="pjrjs">{
+const _vf=vFic;vFic=function(){let h=_vf.apply(this,arguments);const y=D.yo;if(!y||!y.st)return h;const s=y.st,R=y.rl||[],t=(s.ses||0)+(s.fal||0)+(s.jus||0)+(s.les||0);
+ const C=[['Asististe',s.ses||0,'#2563eb'],['Faltas',s.fal||0,'#c42b2b'],['Justificadas',s.jus||0,'#b45309'],['Lesión',s.les||0,'#7c3aed']];let ang=0,arcs='';
+ if(t)C.forEach(c=>{if(!c[1])return;const a=c[1]/t*360,r=38,x0=50+r*Math.sin(ang*Math.PI/180),y0=50-r*Math.cos(ang*Math.PI/180);ang+=a;const x1=50+r*Math.sin(ang*Math.PI/180),y1=50-r*Math.cos(ang*Math.PI/180);arcs+=a>=359.9?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c[2]}" stroke-width="14"/>`:`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="${c[2]}" stroke-width="14"/>`});
+ const bars=R.length?`<div class="prb">${R.map(r=>`<div><b>${r[1]}</b><i style="height:${r[1]*10}%"></i><span>${String(r[0]).slice(8)}/${String(r[0]).slice(5,7)}</span></div>`).join('')}</div><p class="sm muted" style="margin:6px 0 0">Tu esfuerzo percibido en las últimas ${R.length} sesiones (1 suave, 10 máximo).</p>`:`<p class="sm muted" style="margin:0">Aún no hay RPE tuyo anotado.</p>`;
+ const card=`<div class="card pr2"><p class="lab">Esfuerzo y asistencia</p><div class="prm"><div><b>${y.rp==null?'–':y.rp}</b><small>RPE medio</small></div><div><b>${s.pct==null?'–':s.pct+'%'}</b><small>Asistencia a entrenos</small></div></div>${bars}<div class="prd"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(127,127,127,.2)" stroke-width="14"/>${arcs}<text x="50" y="55" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${s.pct==null?'–':s.pct+'%'}</text></svg><div class="prl">${C.map(c=>`<span><i style="background:${c[2]}"></i>${c[0]}: <b>${c[1]}</b></span>`).join('')}</div></div></div>`;
+ const k='<div class="card"><p class="lab">Participación';return h.includes(k)?h.replace(k,card+k):h+card}
+}</script>
+</body></html>

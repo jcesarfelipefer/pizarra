@@ -2993,4 +2993,5 @@ function fdHtml(j){
 {const _mf=modalFicha;modalFicha=function(jid){_mf(jid);const j=S.jugadores.find(x=>x.id===jid);if(!j)return;const mb=document.querySelector('#modal .mbox');if(!mb)return;mb.classList.add('fdw');const mh=mb.querySelector('.mh'),pm=mb.querySelector('p.muted'),tl=mb.querySelector('div[style*="flex-wrap:wrap;gap:6px"]');if(tl)tl.remove();if(pm)pm.remove();if(mh)mh.insertAdjacentHTML('afterend',fdHtml(j))}}
 window.jMedRpe=jMedRpe=function(j){const v=fdRpe(j).map(r=>r.v);return v.length?Math.round(v.reduce((a,x)=>a+x,0)/v.length*10)/10:null};
 }</script>
+<script id="pjrpejs">{const _pd=pjDatos;pjDatos=function(jid,opt){const d=_pd(jid,opt);try{const j=jid&&S.jugadores.find(x=>x.id===jid);if(j&&d.yo){d.yo.rp=jMedRpe(j);d.yo.rl=fdRpe(j).map(r=>[r.f,r.v])}}catch(e){}return d}}</script>
 </body></html>

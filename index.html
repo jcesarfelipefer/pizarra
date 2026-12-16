@@ -2999,7 +2999,7 @@ window.jMedRpe=jMedRpe=function(j){const v=fdRpe(j).map(r=>r.v);return v.length?
 #fcua{position:fixed;inset:0;z-index:200;background:rgba(8,14,30,.72);overflow:auto;padding:12px}
 #fcua .fcb{max-width:1100px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap}
 #fcua .fcb .btn{margin:0}
-.fcs{max-width:1100px;margin:0 auto;background:#fff;color:#0b1b3a;border-radius:14px;padding:22px 26px;font-family:inherit}
+.fcs{max-width:1100px;margin:0 auto 14px;background:#fff;color:#0b1b3a;border-radius:14px;padding:22px 26px;font-family:inherit}
 .fcs *{box-sizing:border-box}
 .fcs .fk{font-size:11px;font-weight:800;letter-spacing:.8px;color:#2563eb;text-transform:uppercase}
 .fcs h1{font-size:26px;line-height:1.15;margin:4px 0 4px;color:#0b1b3a}
@@ -3021,28 +3021,29 @@ window.jMedRpe=jMedRpe=function(j){const v=fdRpe(j).map(r=>r.v);return v.length?
 .fcs .fniv{font-size:13px;margin:0 0 6px;display:flex;gap:8px}.fcs .fniv b{flex:0 0 auto;color:#2563eb}
 .fcs .fpie{margin-top:12px;padding-top:6px;border-top:1px solid #0b1b3a;font-size:11px;color:#4a5a78;display:flex;justify-content:space-between}
 @media(max-width:760px){.fcs{padding:14px}.fcs .fgrid{grid-template-columns:1fr}.fcs h1{font-size:21px}}
-@media print{@page{size:A4 landscape;margin:9mm}html,body{background:#fff!important}body>*:not(#fcua){display:none!important}#fcua{position:static;background:#fff;padding:0;overflow:visible}#fcua .fcb{display:none}.fcs{max-width:none;border-radius:0;padding:0}.fcs .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fcs h1{font-size:22px}.fcs p,.fcs .fpas,.fcs li{font-size:11.5px}.fcs .fclave b{font-size:13.5px}.fcs .fcampo{margin:6px 0}}
+@media print{@page{size:A4 landscape;margin:9mm}html,body{background:#fff!important}body>*:not(#fcua){display:none!important}#fcua{position:static;background:#fff;padding:0;overflow:visible}#fcua .fcb{display:none}.fcs{max-width:none;border-radius:0;padding:0}.fcs .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fcs{break-after:page;page-break-after:always;margin:0}.fcs:last-child{break-after:auto;page-break-after:auto}.fcs h1{font-size:22px}.fcs p,.fcs .fpas,.fcs li{font-size:11.5px}.fcs .fclave b{font-size:13.5px}.fcs .fcampo{margin:6px 0}}
 </style>
 <script id="fcuajs">{
 const L=s=>String(s||'').split(/\n+/).map(x=>x.replace(/^[\s\-•*·\d.)]+/,'').trim()).filter(Boolean);
 const SP=s=>{const a=L(s);if(a.length>1)return a;return String(s||'').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean)};
-window.fichaCuaderno=function(){
- const f=ed.form;if(!f.titulo.trim()){const m=document.getElementById('edmsg');if(m)m.textContent='Pon un nombre a la tarea.';return}
- const eq=S.equipo||'Racing Villaverde',njug=(ed.els||[]).filter(e=>e.t==='p'||e.t==='j'||e.t==='jug'||/jug|player/i.test(e.t||'')).length;
+window.fcSheet=function(f,els,fondo,pre){
+ const eq=S.equipo||'Racing Villaverde',njug=(els||[]).filter(e=>e.t==='p'||e.t==='j'||e.t==='jug'||/jug|player/i.test(e.t||'')).length;
+ const tp=f.tipo&&TIPOSE[f.tipo]?TIPOSE[f.tipo].n:'';
  const meta=[['Jugadores',njug?njug+' jugadores dibujados':''],['Espacio',f.espacio],['Material',f.material],['Carga y series',f.tiempo],['Porteros',f.porteros]].filter(x=>x[1]);
  const sec=(t,b)=>b?`<div class="fsec">${t}</div>${b}`:'';
  const juego=SP(f.descripcion).map((x,i)=>`<div class="fpas"><i>${String.fromCharCode(65+i)}</i><span>${esc(x)}</span></div>`).join('');
- const norm=L(f.normas).map(x=>`<li>${esc(x)}</li>`).join('');
- const corr=L(f.correcciones).map(x=>`<li>${esc(x)}</li>`).join('');
- const obs=L(f.observaciones).map(x=>`<li>${esc(x)}</li>`).join('');
+ const ul=s=>{const a=L(s).map(x=>`<li>${esc(x)}</li>`).join('');return a?`<ul>${a}</ul>`:''};
  const nivel=f.variantes?`<div class="fsec">Variantes</div>${L(f.variantes).map(x=>`<div class="fniv"><b>›</b><span>${esc(x)}</span></div>`).join('')}`:'';
  const clave=f.consignas?`<div class="fclave"><div class="fk">Clave del ejercicio</div><b>${esc(L(f.consignas).join(' · '))}</b></div>`:'';
- const html=`<div class="fcb"><button class="btn" onclick="window.print()">Imprimir o guardar en PDF</button><button class="btn alt" onclick="document.getElementById('fcua').remove()">Cerrar</button></div><div class="fcs">
- <div class="fh1"><div><div class="fk">${esc(eq)}${f.categoria?' · '+esc(f.categoria):''}${f.tipo&&TIPOSE[f.tipo]?' · '+esc(TIPOSE[f.tipo].n):''}</div><h1>${esc(f.titulo)}</h1><div class="fsub">${[f.categoria,f.tiempo].filter(Boolean).map(esc).join(' · ')}</div></div><div class="fsub" style="text-align:right">Ficha de tarea<br>${esc(todayS().split('-').reverse().join('/'))}</div></div>
- <div class="fgrid"><div>${meta.length?`<div class="fmeta">${meta.map(m=>`<div><small>${m[0]}</small><span>${esc(m[1])}</span></div>`).join('')}</div>`:''}<div class="fcampo">${svgTarea(ed.els,ed.fondo,'e',null)}</div>${nivel}${sec('Indicador de éxito',f.indicador?`<p>${esc(f.indicador)}</p>`:'')}</div>
- <div>${clave}${sec('Objetivo',f.objetivo?`<p>${esc(f.objetivo)}</p>`:'')}${sec('Cómo se juega',juego)}${sec('Normas',norm?`<ul>${norm}</ul>`:'')}${sec('Qué corregir',corr?`<ul>${corr}</ul>`:'')}${sec('Observaciones',obs?`<ul>${obs}</ul>`:'')}</div></div>
- <div class="fpie"><span>${esc(eq)}</span><span>Hecho con Pizarra</span></div></div>`;
- const o=document.getElementById('fcua')||document.createElement('div');o.id='fcua';o.innerHTML=html;document.body.appendChild(o);o.scrollTop=0};
+ return`<div class="fcs"><div class="fh1"><div><div class="fk">${esc(eq)}${f.categoria?' · '+esc(f.categoria):''}${tp?' · '+esc(tp):''}</div><h1>${esc(f.titulo||'Tarea sin nombre')}</h1><div class="fsub">${[f.categoria,f.tiempo].filter(Boolean).map(esc).join(' · ')}</div></div><div class="fsub" style="text-align:right">Ficha de tarea<br>${esc(todayS().split('-').reverse().join('/'))}</div></div>
+ <div class="fgrid"><div>${meta.length?`<div class="fmeta">${meta.map(m=>`<div><small>${m[0]}</small><span>${esc(m[1])}</span></div>`).join('')}</div>`:''}<div class="fcampo">${svgTarea(els||[],fondo,pre||'e',null)}</div>${nivel}${sec('Indicador de éxito',f.indicador?`<p>${esc(f.indicador)}</p>`:'')}</div>
+ <div>${clave}${sec('Objetivo',f.objetivo?`<p>${esc(f.objetivo)}</p>`:'')}${sec('Cómo se juega',juego)}${sec('Normas',ul(f.normas))}${sec('Qué corregir',ul(f.correcciones))}${sec('Observaciones',ul(f.observaciones))}</div></div>
+ <div class="fpie"><span>${esc(eq)}</span><span>Hecho con Pizarra</span></div></div>`};
+function fcShow(sheets,n){const o=document.getElementById('fcua')||document.createElement('div');o.id='fcua';o.innerHTML=`<div class="fcb"><button class="btn" onclick="window.print()">Imprimir o guardar en PDF${n>1?' ('+n+' fichas)':''}</button><button class="btn alt" onclick="document.getElementById('fcua').remove()">Cerrar</button></div>`+sheets;document.body.appendChild(o);o.scrollTop=0}
+window.fichaCuaderno=function(){const f=ed.form;if(!f.titulo.trim()){const m=document.getElementById('edmsg');if(m)m.textContent='Pon un nombre a la tarea.';return}fcShow(fcSheet(f,ed.els,ed.fondo,'e'),1)};
+window.fichaTarea=function(i){const t=S.tareas.find(x=>x.id===i);if(t)fcShow(fcSheet(t,t.els,t.fondo||'medio','fa'),1)};
+window.fichasTodas=function(){const ids=[...document.querySelectorAll('#app .hcard')].map(c=>(c.querySelector('[onclick^="abrirT"]')?.getAttribute('onclick')||'').match(/'([^']+)'/)?.[1]).filter(Boolean);const T=ids.map(i=>S.tareas.find(x=>x.id===i)).filter(Boolean);if(!T.length){toast('No hay tareas que imprimir');return}fcShow(T.map((t,k)=>fcSheet(t,t.els,t.fondo||'medio','f'+k)).join(''),T.length)};
 {const _e=R.editor;R.editor=function(){_e.apply(this,arguments);document.querySelectorAll('#app button').forEach(b=>{if((b.getAttribute('onclick')||'')==='window.print()')b.setAttribute('onclick','fichaCuaderno()')})}}
+{const _h=R.historico;R.historico=function(){_h.apply(this,arguments);document.querySelectorAll('#app .hcard').forEach(c=>{const ab=c.querySelector('[onclick^="abrirT"]');if(!ab||c.querySelector('.bfct'))return;const i=ab.getAttribute('onclick').match(/'([^']+)'/)[1];const b=document.createElement('button');b.className='btn alt sm bfct';b.textContent='Ficha / imprimir';b.setAttribute('onclick',`fichaTarea('${i}')`);ab.after(b)});const bar=document.querySelector('#app .row.noprint');if(bar&&!document.getElementById('bfall')){const b=document.createElement('button');b.id='bfall';b.className='btn';b.style.cssText='margin:0;max-width:260px';b.textContent='Imprimir fichas de las tareas';b.setAttribute('onclick','fichasTodas()');bar.appendChild(b)}}}
 }</script>
 </body></html>

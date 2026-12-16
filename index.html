@@ -271,7 +271,7 @@ const _raw=window.__API_BASE__,_un=_raw.startsWith('__PORT_');
 const API=_un?'http://localhost:8000':_raw;
 let _t,MODO='api';
 const lsGet=()=>{try{const v=localStorage.getItem(K);return v?JSON.parse(v):null}catch{return null}};
-const lsSet=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}};
+const lsSet=()=>{const w=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}};if(w())return true;try{localStorage.removeItem('pizarra-antes-import');localStorage.removeItem('pizarra-firstseen')}catch(e){}if(w())return true;try{toast('La memoria del navegador está llena: lo último NO se ha guardado. Exporta una copia en Datos.')}catch(e){}return false};
 const lkGet=()=>{try{const v=localStorage.getItem('pizarra-lock');return v?JSON.parse(v):null}catch{return null}};
 const lkSet=o=>{try{o?localStorage.setItem('pizarra-lock',JSON.stringify(o)):localStorage.removeItem('pizarra-lock');return true}catch{return false}};
 const save=()=>{estado('Guardando…');clearTimeout(_t);_t=setTimeout(async()=>{const ok=lsSet();fsEscribir();gdEscribir();if(MODO!=='api'){estado(ok?'Guardado en este dispositivo':'Sin conexión: no guardado');return}try{const r=await fetch(API+'/api/datos',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});if(!r.ok)throw 0;estado('Guardado')}catch{estado(ok?'Guardado en este dispositivo':'Sin conexión: no guardado')}},400)};
@@ -2945,4 +2945,52 @@ var _i=R.inicio;R.inicio=function(){var r=_i.apply(this,arguments);try{var a=doc
 })();</script>
 <style id="calb3css">.agr.p{border-left-color:#2563eb!important}[data-theme=dark] .agr.p{border-left-color:#3b82f6!important}</style>
 <style id="calb4css">.evrow{border:2px solid #2563eb!important}[data-theme=dark] .evrow{border-color:#3b82f6!important}</style>
+
+<style id="fdcss">
+.mbox.fdw{max-width:980px;width:calc(100vw - 24px)}
+.fd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 8px}
+.fd .fdt{grid-column:1/-1;background:linear-gradient(180deg,#3d7bff,#1f55e6);color:#fff;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fd .fdt b{font-size:17px;letter-spacing:.3px;text-transform:uppercase}.fd .fdt span{font-size:12px;opacity:.9}
+.fdp{border:2px solid #2563eb;border-radius:14px;padding:10px 12px;background:var(--surface,#fff);min-width:0}
+.fdp h5{margin:0 0 8px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#2563eb}
+.fdp.w2{grid-column:span 2}
+.fdper{display:flex;gap:12px;align-items:center}.fdper .kit{flex:0 0 auto;width:92px}.fdper .kit svg{width:100%;height:auto}
+.fdkv{display:grid;gap:6px;flex:1;min-width:0}.fdkv div{border-bottom:1px solid rgba(127,127,127,.25);padding-bottom:4px}.fdkv small{display:block;font-size:11px;color:#5a6a85;text-transform:uppercase;letter-spacing:.5px}.fdkv b{font-size:18px}
+.fdbars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:14px}
+.fdbars div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:#5a6a85}
+.fdbars i{display:block;width:100%;max-width:26px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#3d7bff,#1f55e6)}
+.fdbars b{font-size:11px;color:var(--text,#0b1b3a);margin-bottom:2px}
+.fdh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 34px;gap:6px;align-items:center;font-size:12px;margin:5px 0}.fdh i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#1f55e6,#3d7bff)}.fdh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fdh em{font-style:normal;font-weight:700;text-align:right}
+.fdtt{width:100%;font-size:12.5px;border-collapse:collapse}.fdtt th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#5a6a85;text-align:right;padding:2px 4px}.fdtt th:first-child,.fdtt td:first-child{text-align:left}.fdtt td{padding:5px 4px;border-top:1px solid rgba(127,127,127,.22);text-align:right}.fdtt .up{color:#15803d;font-weight:700}.fdtt .dn{color:#b45309;font-weight:700}
+.fdn{display:flex;gap:8px;flex-wrap:wrap}.fdn div{flex:1 1 70px;background:rgba(37,99,235,.08);border-radius:10px;padding:8px;text-align:center}.fdn b{display:block;font-size:20px}.fdn small{font-size:11px;color:#5a6a85}
+.fdv{font-size:12px;color:#5a6a85;margin:0}
+.fddon{display:flex;gap:12px;align-items:center}.fddon svg{width:96px;height:96px;flex:0 0 auto}.fdlg{font-size:12.5px;display:grid;gap:3px}.fdlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+@media(max-width:760px){.fd{grid-template-columns:1fr}.fdp.w2{grid-column:auto}}
+[data-theme=dark] .fdp{border-color:#3b82f6;background:#0f1a33}[data-theme=dark] .fdp h5{color:#8db4ff}[data-theme=dark] .fdkv small,[data-theme=dark] .fdbars div,[data-theme=dark] .fdn small,[data-theme=dark] .fdtt th,[data-theme=dark] .fdv{color:#a9b8d6}[data-theme=dark] .fdbars b{color:#e8eefa}[data-theme=dark] .fdn div{background:rgba(59,130,246,.16)}[data-theme=dark] .fdtt .up{color:#4ade80}[data-theme=dark] .fdtt .dn{color:#fbbf24}
+</style>
+<script id="fdjs">{
+function fdRpe(j){return(S.sesiones||[]).filter(s=>s.rpe&&typeof s.rpe==='object'&&+s.rpe[j.id]>0&&s.asis&&s.asis[j.id]==='p'||(s.rpe&&typeof s.rpe==='object'&&+s.rpe[j.id]>0&&!(s.asis&&s.asis[j.id]))).sort((a,b)=>a.fecha<b.fecha?-1:1).slice(-8).map(s=>({f:s.fecha,v:+s.rpe[j.id]}))}
+function fdHtml(j){
+ const e=statsJ(j),hoy=todayS(),eq=S.equipo||'Racing Villaverde';
+ const kit=(typeof kitHtml==='function'&&typeof equipAuto==='function')?kitHtml(equipAuto({sede:'casa'})):'';
+ const R=fdRpe(j),mx=10;
+ const rpeB=R.length?`<div class="fdbars">${R.map(r=>`<div><b>${r.v}</b><i style="height:${r.v/mx*100}%"></i><span>${r.f.slice(8)}/${r.f.slice(5,7)}</span></div>`).join('')}</div><p class="fdv">RPE del jugador en las últimas ${R.length} sesiones (1 suave, 10 máximo).</p>`:`<p class="fdv">Aún no hay RPE de este jugador. Se anota en cada sesión.</p>`;
+ const t=e.ses+e.fal+e.jus+e.les,C=[['Asistió',e.ses,'#2563eb'],['Falta',e.fal,'#c42b2b'],['Justificada',e.jus,'#b45309'],['Lesión',e.les,'#7c3aed']];
+ let ang=0,arcs='';if(t){C.forEach(c=>{if(!c[1])return;const a=c[1]/t*360,r=38,x0=50+r*Math.sin(ang*Math.PI/180),y0=50-r*Math.cos(ang*Math.PI/180);ang+=a;const x1=50+r*Math.sin(ang*Math.PI/180),y1=50-r*Math.cos(ang*Math.PI/180);arcs+=a>=359.9?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c[2]}" stroke-width="14"/>`:`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="${c[2]}" stroke-width="14"/>`})}
+ const don=`<div class="fddon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(127,127,127,.2)" stroke-width="14"/>${arcs}<text x="50" y="55" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${e.pct==null?'–':e.pct+'%'}</text></svg><div class="fdlg">${C.map(c=>`<span><i style="background:${c[2]}"></i>${c[0]}: <b>${c[1]}</b></span>`).join('')}</div></div>`;
+ const rows=PRUEBAS.map(p=>{const L=(S.pruebas||[]).filter(r=>r.jug===j.id&&r.test===p.n).sort((a,b)=>a.fecha<b.fecha?-1:1);if(!L.length)return'';const u=+L[L.length-1].val,a=L.length>1?+L[L.length-2].val:null,d=a==null?null:u-a,mejor=d==null?'':((d*p.d)>0?'up':(d*p.d)<0?'dn':'');return`<tr><td>${esc(p.n)}</td><td><b>${u}</b></td><td>${a==null?'–':a}</td><td class="${mejor}">${d==null?'–':(d>0?'+':'')+Math.round(d*100)/100+((d*p.d)>0?' ▲':(d*p.d)<0?' ▼':'')}</td></tr>`}).join('');
+ const tests=rows?`<table class="fdtt"><tr><th>Prueba</th><th>Último</th><th>Anterior</th><th>Cambio</th></tr>${rows}</table><p class="fdv" style="margin-top:6px">▲ mejora respecto a la prueba anterior, ▼ empeora.</p>`:`<p class="fdv">Sin pruebas físicas de este jugador. Se registran en Pruebas físicas.</p>`;
+ const P=(S.partidos||[]).filter(p=>p.fecha<=hoy&&p.mins&&+p.mins[j.id]>0).sort((a,b)=>a.fecha<b.fecha?-1:1).slice(-6);
+ const mins=P.length?P.map(p=>{const m=+p.mins[j.id],d=+p.dur||Math.max(m,1);return`<div class="fdh"><span>vs ${esc(p.rival||'rival')}</span><div style="background:rgba(127,127,127,.18);border-radius:6px"><i style="width:${Math.min(100,m/d*100).toFixed(0)}%"></i></div><em>${m}'</em></div>`}).join('')+`<p class="fdv">Minutos jugados en los últimos ${P.length} partidos.</p>`:`<p class="fdv">Aún no hay minutos registrados en partidos.</p>`;
+ const tile=(n,l)=>`<div><b>${n}</b><small>${l}</small></div>`;
+ return`<div class="fd"><div class="fdt"><b>Informe individual del jugador</b><span>${esc(eq)} · ${esc(hoy.split('-').reverse().join('/'))}</span></div>
+ <div class="fdp"><h5>Perfil</h5><div class="fdper"><div class="kit">${kit}</div><div class="fdkv"><div><small>Posición</small><b>${esc(j.pos||'–')}</b></div><div><small>Dorsal</small><b>${j.dorsal||'–'}${j.cap?' · Capitán':''}</b></div></div></div></div>
+ <div class="fdp"><h5>RPE por sesión</h5>${rpeB}</div>
+ <div class="fdp"><h5>Asistencia a entrenos</h5>${don}</div>
+ <div class="fdp w2"><h5>Pruebas físicas</h5>${tests}</div>
+ <div class="fdp"><h5>Carga en partidos</h5>${mins}</div>
+ <div class="fdp" style="grid-column:1/-1"><h5>Rendimiento</h5><div class="fdn">${tile(e.pj,'Partidos')}${tile(e.tit,'Titular')}${tile(e.min,'Minutos')}${tile(e.pm==null?'–':e.pm+'%','% de minutos')}${tile(e.gol,'Goles')}${tile(e.ast,'Asistencias')}${tile((jMedRpe(j)==null?'–':jMedRpe(j)),'RPE medio')}</div></div></div>`}
+{const _mf=modalFicha;modalFicha=function(jid){_mf(jid);const j=S.jugadores.find(x=>x.id===jid);if(!j)return;const mb=document.querySelector('#modal .mbox');if(!mb)return;mb.classList.add('fdw');const mh=mb.querySelector('.mh'),pm=mb.querySelector('p.muted'),tl=mb.querySelector('div[style*="flex-wrap:wrap;gap:6px"]');if(tl)tl.remove();if(pm)pm.remove();if(mh)mh.insertAdjacentHTML('afterend',fdHtml(j))}}
+window.jMedRpe=jMedRpe=function(j){const v=fdRpe(j).map(r=>r.v);return v.length?Math.round(v.reduce((a,x)=>a+x,0)/v.length*10)/10:null};
+}</script>
 </body></html>

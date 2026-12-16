@@ -2994,4 +2994,55 @@ function fdHtml(j){
 window.jMedRpe=jMedRpe=function(j){const v=fdRpe(j).map(r=>r.v);return v.length?Math.round(v.reduce((a,x)=>a+x,0)/v.length*10)/10:null};
 }</script>
 <script id="pjrpejs">{const _pd=pjDatos;pjDatos=function(jid,opt){const d=_pd(jid,opt);try{const j=jid&&S.jugadores.find(x=>x.id===jid);if(j&&d.yo){d.yo.rp=jMedRpe(j);d.yo.rl=fdRpe(j).map(r=>[r.f,r.v])}}catch(e){}return d}}</script>
+
+<style id="fcuacss">
+#fcua{position:fixed;inset:0;z-index:200;background:rgba(8,14,30,.72);overflow:auto;padding:12px}
+#fcua .fcb{max-width:1100px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap}
+#fcua .fcb .btn{margin:0}
+.fcs{max-width:1100px;margin:0 auto;background:#fff;color:#0b1b3a;border-radius:14px;padding:22px 26px;font-family:inherit}
+.fcs *{box-sizing:border-box}
+.fcs .fk{font-size:11px;font-weight:800;letter-spacing:.8px;color:#2563eb;text-transform:uppercase}
+.fcs h1{font-size:26px;line-height:1.15;margin:4px 0 4px;color:#0b1b3a}
+.fcs .fsub{font-size:13px;color:#4a5a78}
+.fcs .fh1{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid #0b1b3a;padding-bottom:10px;margin-bottom:12px}
+.fcs .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.fcs .fmeta{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-bottom:10px}
+.fcs .fmeta small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.7px;color:#2563eb;text-transform:uppercase}
+.fcs .fmeta span{font-size:13px}
+.fcs .fcampo{border:2px solid #2563eb;border-radius:12px;padding:8px;background:#f3f7ff;margin:8px 0}
+.fcs .fcampo svg{width:100%;height:auto;display:block;border-radius:8px}
+.fcs .fclave{border-left:5px solid #2563eb;background:#e8f0ff;border-radius:6px;padding:10px 14px;margin-bottom:14px}
+.fcs .fclave b{display:block;font-size:16px;line-height:1.3}
+.fcs .fsec{font-size:11px;font-weight:800;letter-spacing:.8px;color:#2563eb;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.fcs .fsec:after{content:"";flex:1;height:1px;background:#b9c9e8}
+.fcs p{margin:0 0 6px;font-size:13.5px;line-height:1.45}
+.fcs .fpas{display:flex;gap:8px;margin:0 0 7px;font-size:13.5px;line-height:1.4}.fcs .fpas i{flex:0 0 20px;height:20px;border-radius:5px;background:#0b1b3a;color:#fff;font-style:normal;font-weight:800;font-size:11px;display:grid;place-items:center;margin-top:1px}
+.fcs ul{margin:0;padding:0;list-style:none}.fcs li{position:relative;padding-left:16px;margin:0 0 6px;font-size:13.5px;line-height:1.4}.fcs li:before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;background:#2563eb;border-radius:2px}
+.fcs .fniv{font-size:13px;margin:0 0 6px;display:flex;gap:8px}.fcs .fniv b{flex:0 0 auto;color:#2563eb}
+.fcs .fpie{margin-top:12px;padding-top:6px;border-top:1px solid #0b1b3a;font-size:11px;color:#4a5a78;display:flex;justify-content:space-between}
+@media(max-width:760px){.fcs{padding:14px}.fcs .fgrid{grid-template-columns:1fr}.fcs h1{font-size:21px}}
+@media print{@page{size:A4 landscape;margin:9mm}html,body{background:#fff!important}body>*:not(#fcua){display:none!important}#fcua{position:static;background:#fff;padding:0;overflow:visible}#fcua .fcb{display:none}.fcs{max-width:none;border-radius:0;padding:0}.fcs .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fcs h1{font-size:22px}.fcs p,.fcs .fpas,.fcs li{font-size:11.5px}.fcs .fclave b{font-size:13.5px}.fcs .fcampo{margin:6px 0}}
+</style>
+<script id="fcuajs">{
+const L=s=>String(s||'').split(/\n+/).map(x=>x.replace(/^[\s\-•*·\d.)]+/,'').trim()).filter(Boolean);
+const SP=s=>{const a=L(s);if(a.length>1)return a;return String(s||'').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean)};
+window.fichaCuaderno=function(){
+ const f=ed.form;if(!f.titulo.trim()){const m=document.getElementById('edmsg');if(m)m.textContent='Pon un nombre a la tarea.';return}
+ const eq=S.equipo||'Racing Villaverde',njug=(ed.els||[]).filter(e=>e.t==='p'||e.t==='j'||e.t==='jug'||/jug|player/i.test(e.t||'')).length;
+ const meta=[['Jugadores',njug?njug+' jugadores dibujados':''],['Espacio',f.espacio],['Material',f.material],['Carga y series',f.tiempo],['Porteros',f.porteros]].filter(x=>x[1]);
+ const sec=(t,b)=>b?`<div class="fsec">${t}</div>${b}`:'';
+ const juego=SP(f.descripcion).map((x,i)=>`<div class="fpas"><i>${String.fromCharCode(65+i)}</i><span>${esc(x)}</span></div>`).join('');
+ const norm=L(f.normas).map(x=>`<li>${esc(x)}</li>`).join('');
+ const corr=L(f.correcciones).map(x=>`<li>${esc(x)}</li>`).join('');
+ const obs=L(f.observaciones).map(x=>`<li>${esc(x)}</li>`).join('');
+ const nivel=f.variantes?`<div class="fsec">Variantes</div>${L(f.variantes).map(x=>`<div class="fniv"><b>›</b><span>${esc(x)}</span></div>`).join('')}`:'';
+ const clave=f.consignas?`<div class="fclave"><div class="fk">Clave del ejercicio</div><b>${esc(L(f.consignas).join(' · '))}</b></div>`:'';
+ const html=`<div class="fcb"><button class="btn" onclick="window.print()">Imprimir o guardar en PDF</button><button class="btn alt" onclick="document.getElementById('fcua').remove()">Cerrar</button></div><div class="fcs">
+ <div class="fh1"><div><div class="fk">${esc(eq)}${f.categoria?' · '+esc(f.categoria):''}${f.tipo&&TIPOSE[f.tipo]?' · '+esc(TIPOSE[f.tipo].n):''}</div><h1>${esc(f.titulo)}</h1><div class="fsub">${[f.categoria,f.tiempo].filter(Boolean).map(esc).join(' · ')}</div></div><div class="fsub" style="text-align:right">Ficha de tarea<br>${esc(todayS().split('-').reverse().join('/'))}</div></div>
+ <div class="fgrid"><div>${meta.length?`<div class="fmeta">${meta.map(m=>`<div><small>${m[0]}</small><span>${esc(m[1])}</span></div>`).join('')}</div>`:''}<div class="fcampo">${svgTarea(ed.els,ed.fondo,'e',null)}</div>${nivel}${sec('Indicador de éxito',f.indicador?`<p>${esc(f.indicador)}</p>`:'')}</div>
+ <div>${clave}${sec('Objetivo',f.objetivo?`<p>${esc(f.objetivo)}</p>`:'')}${sec('Cómo se juega',juego)}${sec('Normas',norm?`<ul>${norm}</ul>`:'')}${sec('Qué corregir',corr?`<ul>${corr}</ul>`:'')}${sec('Observaciones',obs?`<ul>${obs}</ul>`:'')}</div></div>
+ <div class="fpie"><span>${esc(eq)}</span><span>Hecho con Pizarra</span></div></div>`;
+ const o=document.getElementById('fcua')||document.createElement('div');o.id='fcua';o.innerHTML=html;document.body.appendChild(o);o.scrollTop=0};
+{const _e=R.editor;R.editor=function(){_e.apply(this,arguments);document.querySelectorAll('#app button').forEach(b=>{if((b.getAttribute('onclick')||'')==='window.print()')b.setAttribute('onclick','fichaCuaderno()')})}}
+}</script>
 </body></html>

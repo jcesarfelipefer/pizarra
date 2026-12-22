@@ -2,7 +2,7 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PizarraOnce Jugador</title>
-<meta name="theme-color" content="#2563eb"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v6-192.png"><link rel="apple-touch-icon" href="icon-v6-180.png">
+<meta name="theme-color" content="#c8ff3d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v6-192.png"><link rel="apple-touch-icon" href="icon-v6-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PizarraOnce Jugador"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
 
@@ -300,7 +300,7 @@ const oc=y.oc;if(oc&&(oc[0]>0||oc[3]>0||oc[2]))cs+=`<div class="card prj" style=
 return`<button class="btn alt" style="margin-bottom:12px" onclick="ir('inicio')">&larr; Inicio</button><h2 style="margin:0 0 12px">Mi evolución</h2><div class="pcs" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">${t('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',mins,'Minutos')}${t('<circle cx="12" cy="12" r="9"/><path d="M12 8l3 2-1 4h-4l-1-4z"/>',P.length,'Partidos')}${t('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',g+as,'Goles + asist.',1)}</div>${cs||'<div class="card muted">Todavía no hay datos para ver tu evolución.</div>'}`}
 function render(){navR();const a=$('#app');a.classList.toggle('wide',tab==='inicio'&&!!D);if(!D){a.innerHTML=vacio();return}a.innerHTML=tab==='inicio'?vInicio():tab==='ent'?vEnt():tab==='par'?vPar():tab==='fic'?vFic():tab==='fis'?vFis():tab==='pru'?vPru():tab==='evo'?vEvo():vEq();window.__abrir=null}
 $('#bAct').onclick=modalAct;
-function tema(t){document.documentElement.dataset.theme=t;LS.setItem('pj-tema2',t);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==='dark'?'#070b14':'#f4f6ee'}
+function tema(t){document.documentElement.dataset.theme=t;LS.setItem('pj-tema2',t);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#c8ff3d'}
 tema(LS.getItem('pj-tema2')||'dark');
 $('#bTema').onclick=()=>tema(document.documentElement.dataset.theme==='dark'?'light':'dark');
 (async()=>{if(/#d=/.test(location.hash)){try{await cargaLink(location.href);history.replaceState(null,'',location.pathname+location.search);toast('Datos actualizados')}catch(e){toast(e.message||'Enlace no válido')}}render()})();
@@ -485,4 +485,10 @@ html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) :is(.pt1.ci,.pc
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .eqj.me{box-shadow:0 0 0 3px rgba(200,255,61,.6)!important}
 }</style>
 
+<style id="cabLima">@media screen{
+html[data-theme][data-theme] body .top{background:#c8ff3d!important;border-bottom:0!important}
+html[data-theme][data-theme] body .top>b,html[data-theme][data-theme] body .top>b span,html[data-theme][data-theme] body .top>b i{color:#08100a!important}
+html[data-theme][data-theme] body .top .ib{background:#08100a!important;border-color:transparent!important;color:#c8ff3d!important}
+html[data-theme][data-theme] body .top .ib *{color:#c8ff3d!important}
+}</style>
 </body></html>

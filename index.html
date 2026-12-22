@@ -6,7 +6,7 @@
 <title>PizarraOnce · Entrenamientos y preparación física</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231f4e8c%27/%3E%3C/svg%3E">
 <script src="vendor/chart.umd.min.js"></script>
-<meta name="theme-color" content="#2563eb"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v6-192.png"><link rel="apple-touch-icon" href="icon-v6-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PizarraOnce">
+<meta name="theme-color" content="#c8ff3d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v6-192.png"><link rel="apple-touch-icon" href="icon-v6-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PizarraOnce">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=cabinet-grotesk@700,800&display=swap" rel="stylesheet">
 <style>
@@ -287,7 +287,7 @@ const IC={inicio:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',jugadores
 const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 function nav(){$('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k==tab||(k=='historico'&&tab=='editor')?'on':''}" ${k==tab||(k=='historico'&&tab=='editor')?'aria-current="page"':''} onclick="go('${k}')">${ico(k)}<span>${v}</span></button>`).join('')}
 let theme='dark';try{theme=localStorage.getItem('pz-tema')||'dark'}catch(e){}
-function applyTheme(){document.documentElement.dataset.theme=theme;const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=theme==='dark'?'#070b14':'#f4f6ee';const b=$('#theme');if(b)b.innerHTML=ico(theme==='dark'?'sun':'moon')}
+function applyTheme(){document.documentElement.dataset.theme=theme;const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#c8ff3d';const b=$('#theme');if(b)b.innerHTML=ico(theme==='dark'?'sun':'moon')}
 function toggleTheme(){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('pz-tema',theme)}catch(e){};applyTheme();if(tab==='evolucion')R.evolucion()}
 let _tt;function toast(msg,undo){const t=$('#toast');t.innerHTML=esc(msg)+(undo?' <button id="tu">Deshacer</button>':'');t.classList.add('on');if(undo)$('#tu').onclick=()=>{undo();t.classList.remove('on')};clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),undo?5000:2200)}
 const emptyS=(t,d)=>`<div class="empty"><b>${t}</b>${d}</div>`;
@@ -3289,5 +3289,16 @@ html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero:has(.lgin
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero:has(.lgini) :is(h1,h2,p,a,.muted){color:#0b101c!important}
 html[data-theme=light] .top>b span,html[data-theme=light] .bon,html[data-theme=light] .brand .bon{color:#3f6b00!important}
 html[data-theme=light] body .side button.on,html[data-theme=light] body nav.nav button.on{background:#c8ff3d!important;color:#08100a!important}
+}</style>
+<style id="cabLima">@media screen{
+html[data-theme][data-theme] body .topbar{background:#c8ff3d!important;border-bottom:0!important;backdrop-filter:none}
+html[data-theme][data-theme] body .topbar .mbrand,html[data-theme][data-theme] body .topbar .mbrand span{color:#08100a!important}
+html[data-theme][data-theme] body .topbar .icon-btn{background:#08100a!important;border-color:transparent!important;color:#c8ff3d!important}
+html[data-theme][data-theme] body .topbar .icon-btn *{color:#c8ff3d!important}
+html[data-theme][data-theme] body .topbar .chip{background:#08100a!important;border-color:transparent!important;color:#fff!important}
+html[data-theme][data-theme] body #avban{background:#121a2a!important;color:#fff!important;border:0!important;box-shadow:inset 0 0 0 2px #c8ff3d}
+html[data-theme][data-theme] body #avban b{color:#fff!important}
+html[data-theme][data-theme] body #bAv .bd{background:#fff!important;color:#08100a!important;border:2px solid #c8ff3d}
+html[data-theme=dark][data-theme] body #avban{background:#1b2538!important}
 }</style>
 </body></html>

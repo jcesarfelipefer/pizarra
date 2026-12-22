@@ -3424,4 +3424,16 @@ const b=iniLista;iniLista=function(id){b(id);enModal(id)};
 const c=cardSesion;cardSesion=function(s){return c(s).replace(/^<div /,'<div data-sid="'+s.id+'" ')};
 const d=R.inicio;R.inicio=function(){const r=d.apply(this,arguments);document.querySelectorAll('#app .card.svc[data-sid]').forEach(x=>{if(!x.querySelector(':scope>.senv'))x.insertAdjacentHTML('beforeend',barra(x.dataset.sid))});return r};}
 </script>
+<style id="calrojo">@media screen{
+html body .leg i.p{background:#d5123f!important}
+html body :is(#app,#modal,#_a#_b#_c) .ev.p{--c:#d5123f!important;border-color:#d5123f!important;background:#d5123f!important;color:#fff!important}
+html body :is(#app,#modal,#_a#_b#_c) .ev.p :is(b,span){color:#fff!important}
+html body :is(#app,#modal,#_a#_b#_c) .evrow:has(.ev.p),html body :is(#app,#modal,#_a#_b#_c) .evrow[onclick*="'p'"]{border-color:#d5123f!important}
+html body :is(#app,#modal,#_a#_b#_c) .evrow[onclick*="'p'"] .tag,html body :is(#app,#modal,#_a#_b#_c) .evrow:has(.ev.p) .tag{background:#d5123f!important;color:#fff!important}
+html body #app #calPar .grid>.card.pcd .pcd-d{background:#d5123f!important}
+html body #app #calPar .grid>.card.pcd .pcd-d :is(b,span){color:#fff!important}
+html body #app #calPar .grid>.card.pcd{border-left-color:#d5123f!important}
+html body #app #calPar .grid>.card.pcd.pcprox{outline-color:#d5123f!important}
+html body #app #calPar .grid>.card.pcd.pcprox .pcd-m::before{background:#d5123f!important;color:#fff!important}
+}</style>
 </body></html>

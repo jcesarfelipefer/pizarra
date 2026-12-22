@@ -3379,4 +3379,49 @@ html[data-theme=dark] body button[onclick^="mcSel("][style*="background:var"],ht
 }</style>
 <style id="eq176">#ttools [data-tool="pa"]::before,#ttools [data-tool="pb"]::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#c8ff3d;box-shadow:0 0 0 1.5px #08100a}
 #ttools [data-tool="pb"]::before{background:#e11d48;box-shadow:0 0 0 1.5px #fff}</style>
+<style id="ord177">@media screen and (min-width:861px){
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord{grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(300px,2fr) minmax(0,3fr);column-gap:20px;align-content:start;align-items:start}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>*{grid-column:1/-1;min-width:0}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.sv-tl{grid-column:1;grid-row:2/span 4;align-self:stretch;margin:0;max-width:none}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.sv-l,html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.sv-ch,html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.sv-ob,html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.sv-pc{grid-column:2;margin-top:0}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg{flex-direction:row;flex-wrap:wrap}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg>.tt{flex:1 1 calc((100% - (var(--n) - 1) * 14px) / var(--n) - 1px)}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg>.tt:only-child{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-content:start;align-items:start}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg>.tt:only-child>*{grid-column:2!important;margin-top:0}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg>.tt:only-child>.tkp{grid-column:1/-1!important}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg>.tt:only-child>.ttv{grid-column:1!important;grid-row:2/span 4}
+}
+@media screen and (max-width:860px){html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg{flex-direction:column}}
+@media screen{
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg{display:flex;gap:14px;margin:14px 0 6px;align-items:stretch}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg>.tt{min-width:0;margin:0;border-top:4px solid var(--pc);padding-top:8px}
+html body :is(#lista,#calSes,#_a#_b) > .card.svc.ord>.tkg .tkp{display:block;font-size:12px;font-weight:800;text-transform:uppercase;margin:0 0 6px}
+}</style>
+<script id="ordjs">/* v177 */
+{const P={c:['Calentamiento','#e0a21b'],p:['Parte principal','#7fb800'],v:['Vuelta a la calma','#15803d']};
+const ordena=()=>document.querySelectorAll(':is(#lista,#calSes)>.card.svc:not(.ord)').forEach(c=>{const parts=[...c.querySelectorAll(':scope>.part')];if(!parts.length)return;
+ const g=document.createElement('div');g.className='tkg';parts.forEach(p=>{const k=['c','p','v'].find(x=>p.classList.contains(x))||'p';p.querySelectorAll(':scope>.tt').forEach(t=>{t.style.setProperty('--pc',P[k][1]);t.insertAdjacentHTML('afterbegin','<span class="tkp">'+P[k][0]+'</span>');g.appendChild(t)})});
+ const n=g.children.length;if(!n)return;g.style.setProperty('--n',n<=6?n:Math.ceil(n/2));parts[0].before(g);parts.forEach(p=>{if(!p.querySelector(':scope>:not(.sv-ph)'))p.remove()});
+ const chips=g.previousElementSibling;if(chips&&!chips.className)chips.className='sv-pc';c.classList.add('ord')});
+['sesiones','calendario'].forEach(t=>{const f=R[t];R[t]=function(){const r=f.apply(this,arguments);ordena();return r}});}
+</script>
+<style id="chk177">html body :is(input[type=checkbox],input[type=radio],input[type=range],progress){accent-color:#b6f03c}</style>
+<style id="pw177">@media screen{
+html body #app .grid:has(>.pcd){grid-template-columns:minmax(0,1fr)}
+.senv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+html body .senv>button.btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;margin:0;min-height:46px;padding:8px 6px;width:100%}
+.senv svg{width:20px;height:20px;flex:none}
+#app .card.svc>.senv{grid-column:1/-1;margin:14px 0 0;max-width:520px}
+}@media screen and (max-width:520px){html body .senv>button.btn{flex-direction:column;gap:4px;font-size:13.5px;min-height:56px}}@media print{.senv{display:none!important}}</style>
+<script id="senvjs">/* v177 */
+{const ic=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const I=ic('<path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/>'),W=ic('<path d="M3 21l1.7-4.6A9 9 0 1 1 8 19.5z"/><path d="M9 8.5c0 3.5 3 6.5 6.500 6.5l1-1.5-2.200-1.100-1 1c-1.200-.5-2.200-1.500-2.700-2.700l1-1L10.500 7.5z"/>'),M=ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>');
+const barra=id=>'<div class="senv noprint" onclick="event.stopPropagation()"><button type="button" class="btn" onclick="imprimirSesiones([\''+id+'\'])">'+I+'Imprimir</button><button type="button" class="btn" onclick="waSesion(\''+id+'\')">'+W+'WhatsApp</button><button type="button" class="btn" onclick="mailSesion(\''+id+'\')">'+M+'Email</button></div>';
+window.mailSesion=id=>{const s=S.sesiones.find(x=>x.id===id);if(s)location.href='mailto:?subject='+encodeURIComponent('Entrenamiento '+(S.equipo||'')+' · '+fmt(s.fecha)+(s.hora?' '+s.hora:''))+'&body='+encodeURIComponent(sesTexto(s))};
+const enModal=id=>{const h=document.querySelector('#modal .mh');if(h&&!document.querySelector('#modal .senv')&&S.sesiones.some(x=>x.id===id))h.insertAdjacentHTML('afterend',barra(id))};
+const a=iniSesion;iniSesion=function(id){a(id);enModal(id)};
+const b=iniLista;iniLista=function(id){b(id);enModal(id)};
+const c=cardSesion;cardSesion=function(s){return c(s).replace(/^<div /,'<div data-sid="'+s.id+'" ')};
+const d=R.inicio;R.inicio=function(){const r=d.apply(this,arguments);document.querySelectorAll('#app .card.svc[data-sid]').forEach(x=>{if(!x.querySelector(':scope>.senv'))x.insertAdjacentHTML('beforeend',barra(x.dataset.sid))});return r};}
+</script>
 </body></html>

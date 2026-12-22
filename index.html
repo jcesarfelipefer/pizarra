@@ -260,7 +260,8 @@ main{padding-bottom:120px!important}
 .tcard .bt{grid-area:bt;display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:600px){.tcard{grid-template-columns:1fr 70px 36px!important;grid-template-areas:"th th th" "tit min del" "sel sel sel" "bt bt bt"}}
 </style><style id="brcss">.brand i{background:#fff!important;border:1.5px solid #cfe3a0;width:34px!important;height:34px!important;border-radius:10px!important;overflow:hidden}.brand i img{width:28px;height:28px;object-fit:contain}.bon{color:var(--accent,#3f6b00)}[data-theme=dark] .bon{color:var(--accent,#3f6b00)}.mbrand{display:none;align-items:center;gap:8px}.mbimg{width:26px;height:26px;object-fit:contain;background:#fff;border-radius:8px;padding:2px;border:1.5px solid #cfe3a0}@media(max-width:860px){.mbrand{display:inline-flex!important}}
-html[data-theme=dark][data-theme] body #toast{background:#1b2538!important;color:#fff!important;box-shadow:inset 0 0 0 2px #c8ff3d,0 8px 24px #0008}html[data-theme=dark][data-theme] body #toast button{color:#c8ff3d!important}html[data-theme=dark] .avc small{color:#a9b6cf}</style>
+html[data-theme=dark][data-theme] body #toast{background:#1b2538!important;color:#fff!important;box-shadow:inset 0 0 0 2px #c8ff3d,0 8px 24px #0008}html[data-theme=dark][data-theme] body #toast button{color:#c8ff3d!important}html[data-theme=dark] .avc small{color:#a9b6cf}
+@media screen and (min-width:861px){html body :is(#lista,#calSes)>.card.mcDia{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;align-content:start;align-items:start}html body :is(#lista,#calSes)>.card.mcDia>*{grid-column:1/-1;min-width:0}html body :is(#lista,#calSes)>.card.mcDia>.part{grid-column:auto;align-self:stretch}html body :is(#lista,#calSes)>.card.mcDia>.sv-tl{max-width:520px}}</style>
 </head>
 <body>
 <div class="shell"><aside class="side"><div class="brand"><span>Pizarra<span class="bon">Once</span></span></div><nav id="nav" aria-label="Secciones"></nav><div class="sidefoot"><b>Consejo</b>Registra cada tarea que uses para ver qué trabajas más.<div class="copy" style="margin-top:10px">© 2026 Cesar Felipe Fernández</div></div></aside>
@@ -1459,7 +1460,7 @@ R.datos=function(){_dat0();const l=lkGet(),c=document.createElement('div');c.cla
 const sesVista={tipo:'todos',cuando:'todas'};
 function tipoSesion(s){const o=minTipos(s);let best='sin',bn=0;['ofe','def','con','fis'].forEach(k=>{if((o[k]||0)>bn){bn=o[k];best=k}});if(best==='sin'&&(o.cal||o.vue))best='cal';return best}
 function programarSes(id_){const s=S.sesiones.find(x=>x.id===id_);if(!s)return;openModal(`<div class="mh"><h3>Añadir a un día</h3><button class="icon-btn" aria-label="Cerrar" onclick="closeModal()">×</button></div><p class="muted" style="margin-top:0">Se crea una copia de «${esc(s.obj||s.cat||'la sesión')}» en la fecha que elijas. La original no cambia y la copia empieza sin asistencia ni RPE.</p><form id="fps"><div class="row"><div><label>Fecha</label><input type="date" name="fecha" value="${todayS()}" required></div><div><label>Hora</label><input type="time" name="hora" value="${esc(s.hora||'18:00')}"></div></div><button class="btn">Añadir al calendario</button></form>`);
- $('#fps').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),c=JSON.parse(JSON.stringify(s));c.id=id();c.fecha=f.get('fecha');c.hora=f.get('hora')||s.hora;delete c.asis;delete c.rpe;delete c.demo;S.sesiones.push(c);save();closeModal();toast('Sesión añadida al '+fmt(c.fecha));R.sesiones()}}
+ $('#fps').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),c=JSON.parse(JSON.stringify(s));c.id=id();c.fecha=f.get('fecha');c.hora=f.get('hora')||s.hora;delete c.asis;delete c.rpe;delete c.demo;S.sesiones.push(c);save();closeModal();toast('Sesión añadida al '+fmt(c.fecha));R[tab]()}}
 const _ses0=R.sesiones;
 R.sesiones=function(){_ses0();const box=document.getElementById('lista');if(!box)return;const L0=[...S.sesiones].sort((a,b)=>a.fecha<b.fecha?1:-1);if(!L0.length)return;const hoyC=todayS(),nProx=L0.filter(s=>s.fecha>=hoyC).length,nPas=L0.length-nProx,cu=sesVista.cuando||'todas';const L=cu==='prox'?L0.filter(s=>s.fecha>=hoyC).reverse():cu==='pas'?L0.filter(s=>s.fecha<hoyC):L0;
  const cuChip=(k,n,c)=>`<button class="${cu===k?'on':''}" onclick="sesVista.cuando='${k}';sesVista.tipo='todos';R.sesiones()">${n} <span class="muted">${c}</span></button>`;
@@ -2473,13 +2474,13 @@ mcOrden=function(){const l=document.getElementById('lista');if(!l||!MC.sel)retur
  const H=t=>{const x=document.createElement('h3');x.className='mcH';x.textContent=t;x.style.margin='12px 0 6px';return x};
  const first=[...l.children].find(c=>c.tagName==='H3'||c.classList.contains('card'));let ref=first||null;
  const put=(t,arr)=>{if(!arr.length)return;l.insertBefore(H(t),ref);arr.forEach(o=>l.insertBefore(o.c,ref))};
- put('Sesiones del '+fechaLarga(MC.sel)+' ('+dia.length+')',dia);
+ dia.forEach(o=>o.c.classList.add('mcDia'));put('Sesiones del '+fechaLarga(MC.sel)+' ('+dia.length+')',dia);
  put('Resto de la semana, del '+fmt(lun)+' al '+fmt(dom)+' ('+sem.length+')',sem);
  l.insertBefore(H('Resto de sesiones'),ref);
  [...l.querySelectorAll(':scope > h3:not(.mcH)')].forEach(h=>{const n=h.nextElementSibling;if(!n||n.tagName==='H3')h.style.display='none'})};
 
 function mcMini(s){const T=[];['c','p','v'].forEach(k=>(s.parts&&s.parts[k]||[]).forEach(t=>{const x=tareaDe(t);if(x&&(x.els||[]).length)T.push({x,m:t.m,k})}));if(!T.length)return'<div class="muted" style="font-size:12px;margin:0 0 6px">Esta sesión aún no tiene tareas con dibujo.</div>';
- return`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:4px 0 10px">${T.map((o,i)=>`<div><div style="border-radius:8px;overflow:hidden;line-height:0">${svgTarea(o.x.els,o.x.fondo,'mc'+s.id+i,-1)}</div><div style="font-size:11px;line-height:1.2;margin-top:2px">${esc(o.x.titulo)}${o.m?' · '+o.m+' min':''}</div></div>`).join('')}</div>`}
+ return`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px;margin:6px 0 14px">${T.map((o,i)=>`<div><div style="border-radius:8px;overflow:hidden;line-height:0">${svgTarea(o.x.els,o.x.fondo,'mc'+s.id+i,-1)}</div><div style="font-size:14px;font-weight:600;line-height:1.3;margin-top:6px">${esc(o.x.titulo)}${o.m?' · '+o.m+' min':''}</div></div>`).join('')}</div>`}
 
 MC.rep=null;
 function mcDel(sid){const old=S.sesiones.slice(),x=S.sesiones.find(a=>a.id===sid);if(!x)return;S.sesiones=S.sesiones.filter(a=>a.id!==sid);save();R.sesiones();toast('Sesión eliminada: '+(x.obj||fmt(x.fecha)),()=>{S.sesiones=old;save();R.sesiones()})}
@@ -3311,4 +3312,17 @@ html[data-theme][data-theme] body .side #nav#nav button *{color:#c8ff3d!importan
 html[data-theme][data-theme] body .side #nav#nav button.on{background:#c8ff3d!important;color:#08100a!important;border-radius:99px}
 html[data-theme][data-theme] body .side #nav#nav button.on *{color:#08100a!important}
 }</style>
+<script id="calses">/* v173: en Calendario, la sesión del día marcado a todo el ancho */
+{let calSel='';const _c=R.calendario;
+R.calendario=function(){const r=_c.apply(this,arguments);const g=document.querySelector('#app .cgrid');if(!g||document.getElementById('calSes'))return r;
+ const dia=c=>((c.getAttribute('ondrop')||'').match(/'(\d{4}-\d\d-\d\d)'/)||[])[1],cel=[...g.querySelectorAll(':scope>.cd')],F=cel.map(dia);
+ const con=F.filter(f=>S.sesiones.some(s=>s.fecha===f));if(!con.length)return r;
+ const f=con.includes(calSel)?calSel:(con.find(x=>x>=todayS())||con[con.length-1]);
+ cel.forEach(c=>{const d=dia(c);if(!con.includes(d))return;c.classList.toggle('calsel',d===f);c.onclick=()=>{calSel=d;R.calendario();document.getElementById('calSes').scrollIntoView({behavior:'smooth',block:'start'})}});
+ const L=S.sesiones.filter(s=>s.fecha===f).sort((a,b)=>(a.hora||'')<(b.hora||'')?-1:1),x=document.createElement('section');x.id='calSes';x.style.scrollMarginTop='90px';
+ x.innerHTML=`<h3 style="margin:14px 0 8px">Sesiones del ${fechaLarga(f)} (${L.length})</h3>`+L.map(cardSesion).join('');
+ x.querySelectorAll(':scope>.card').forEach((c,i)=>{c.classList.add('mcDia');const ref=c.querySelector('button[onclick^="programarSes"]');if(!ref)return;const b=document.createElement('button');b.type='button';b.className='btn alt noprint btnImpUna';b.textContent='Imprimir';b.onclick=()=>imprimirSesiones([L[i].id]);ref.before(b)});
+ const t=g.parentElement.querySelector(':scope>p.muted.noprint');if(t)t.textContent='Pulsa un día con sesión para verla debajo, o un día vacío para añadir. El + añade en cualquier día. Arrastra un evento para moverlo.';(t||g).after(x);return r};}
+</script>
+<style>@media screen{html body .cgrid>.cd.calsel{outline:3px solid var(--accent,#3f6b00);outline-offset:-3px}}@media print{#calSes{display:none}}</style>
 </body></html>

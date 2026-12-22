@@ -3436,4 +3436,22 @@ html body #app #calPar .grid>.card.pcd{border-left-color:#d5123f!important}
 html body #app #calPar .grid>.card.pcd.pcprox{outline-color:#d5123f!important}
 html body #app #calPar .grid>.card.pcd.pcprox .pcd-m::before{background:#d5123f!important;color:#fff!important}
 }</style>
+<style id="imp179">@media screen{
+html body #app .grid>.card.pcd>.pacc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+html body #app .grid>.card.pcd>.pacc>button{margin:0;min-height:46px;font-size:15px}
+html body #app .grid>.card.pcd>.pacc>.bprep{margin:0!important;padding:10px 22px}
+html body #app .grid>.card.pcd>.pacc>.del{margin-left:auto!important}
+html body #app .bimp{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:8px}
+.bimp svg{width:20px;height:20px;flex:none}
+}@media screen and (max-width:520px){html body #app .grid>.card.pcd>.pacc>.bprep,html body #app .grid>.card.pcd>.pacc>.bimp{flex:1 1 100%}html body #app .grid>.card.pcd>.pacc>.del{margin:0 auto!important}}
+@media print{.bimp{display:none!important}#printSes .hconv{display:block;width:auto;height:auto;max-width:100%;max-height:96vh;margin:0 auto;page:hconv}@page hconv{size:A4 portrait;margin:8mm}}</style>
+<script id="impjs">/* v179 */
+window.imprimirPartido=id=>{const p=(S.partidos||[]).find(x=>x.id===id);if(p)imprimirHtml('<img class="hconv" alt="Hoja de convocatoria" src="'+prepCanvas(p).toDataURL('image/png')+'">')};
+{const I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/></svg>';
+const bt=id=>'<button type="button" class="btn alt bimp" style="margin:0" onclick="event.stopPropagation();imprimirPartido(\''+id+'\')">'+I+'Imprimir</button>';
+const r0=R.partidos;R.partidos=function(){const r=r0.apply(this,arguments);
+ document.querySelectorAll('#app .grid>.card.pcd').forEach(c=>{const m=/pe='([^']+)'/.exec(c.getAttribute('onclick')||'');if(!m||c.querySelector('.pacc'))return;const a=document.createElement('div');a.className='pacc';const q=c.querySelector(':scope>.bprep'),del=c.querySelector(':scope>.del');if(q)a.appendChild(q);a.insertAdjacentHTML('beforeend',bt(m[1]));if(del)a.appendChild(del);c.appendChild(a)});
+ document.querySelectorAll('#app button[onclick^="prepPartido("]:not(.bprep)').forEach(b=>{const m=/prepPartido\('([^']+)'\)/.exec(b.getAttribute('onclick'));if(m&&!b.parentElement.querySelector('.bimp'))b.insertAdjacentHTML('afterend',bt(m[1]))});
+ return r};}
+</script>
 </body></html>

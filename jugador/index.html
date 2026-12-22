@@ -2,7 +2,7 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PizarraOnce Jugador</title>
-<meta name="theme-color" content="#c8ff3d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v6-192.png"><link rel="apple-touch-icon" href="icon-v6-180.png">
+<meta name="theme-color" content="#c8ff3d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v7-192.png"><link rel="apple-touch-icon" href="icon-v7-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PizarraOnce Jugador"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
 
@@ -224,7 +224,7 @@ function semH(){const h=hoyS(),a=pd(h);a.setDate(a.getDate()+6);const fin=a.getF
  const it=[...(D.ses||[]).filter(x=>x.f>=h&&x.f<=fin).map(x=>({f:x.f,h:x.h||'',t:'Entreno',id:x.id,k:'e',s:x})),...(D.par||[]).filter(x=>x.f>=h&&x.f<=fin).map(x=>({f:x.f,h:x.h||'',t:(x.s==='fuera'?'@ ':'vs ')+esc(x.r),id:x.id,k:'p'}))].sort((a,b)=>(a.f+a.h)<(b.f+b.h)?-1:1);
  return`<div class="card" id="sem"><p class="lab">Esta semana</p>${it.length?it.map(x=>{const d=pd(x.f);return`<div class="swr" onclick="ir('${x.k==='e'?'ent':'par'}'${x.k==='e'?",'"+x.id+"'":''})"><div class="swd${x.k==='p'?' p':''}">${d.getDate()}<small>${DS[d.getDay()]}</small></div><div style="flex:1;min-width:0"><b>${x.t}</b><div class="sm muted">${esc(fc(x.f))}${x.h?' · '+esc(x.h):''}</div>${x.s?thS(x.s,3,'mini'):''}</div></div>`}).join(''):'<p class="muted" style="margin:0">No hay entrenos ni partidos en los próximos 7 días.</p>'}</div>`}
 function vInicio(){const h=hoyS(),se=(D.ses||[]).filter(s=>s.f>=h)[0],pa=(D.par||[]).filter(p=>p.f>=h)[0],st=D.yo&&D.yo.st;
- return`<div class="hero"><span class="lgini"><img src="../img/logo-lima-claro.png" alt="PizarraOnce"></span><h1>Hola, ${esc(tf(D))}</h1><p>${esc(D.eq)}${D.cat?' · '+esc(D.cat):''}<br>${esc(fl(h))}</p></div>${stale()}<div class="ig"><div class="igl">
+ return`<div class="hero"><span class="lgini"><img src="../img/logo-jugador-claro.png" alt="PizarraOnce"></span><h1>Hola, ${esc(tf(D))}</h1><p>${esc(D.eq)}${D.cat?' · '+esc(D.cat):''}<br>${esc(fl(h))}</p></div>${stale()}<div class="ig"><div class="igl">
  ${se?`<div class="card"><p class="lab">Próximo entreno</p><h3>${rel(se.f)}${se.h?' · '+esc(se.h):''}</h3><p class="muted" style="margin:0">${esc(se.o||'')}</p>${thS(se,3,'big')}<div class="row"><button class="btn" onclick="ir('ent')">Ver el entreno</button><button class="btn alt" onclick="avisoEnt('${se.id}')">No puedo ir</button></div></div>`:'<div class="card"><p class="lab">Próximo entreno</p><p class="muted" style="margin:0">Todavía no hay entrenos publicados.</p></div>'}
  ${pa?`<div class="card"><p class="lab">Próximo partido</p><h3>${pa.s==='fuera'?'@ ':'vs '}${esc(pa.r)}</h3><p class="muted" style="margin:0 0 6px">${rel(pa.f)}${pa.h?' · '+esc(pa.h):''}${pa.ci?' · Citación '+esc(pa.ci):''}</p><p style="margin:0">${cvTag(pa.cv)}</p><div class="row"><button class="btn" onclick="ir('par')">Ver el partido</button><button class="btn alt" onclick="avisoPar('${pa.id}')">No puedo ir</button></div></div>`:''}
  ${(D.yo&&((D.par||[]).some(p=>p.mi>0)||(D.pas||[]).some(s=>s.a)))?`<div class="card fisc" onclick="ir('evo')"><div class="fisi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div><div><p class="lab" style="margin:0">Mi evolución</p><h3 style="margin:2px 0 0">Minutos, goles y asistencia</h3></div><b class="fisg">&rsaquo;</b></div>`:''}
@@ -436,7 +436,7 @@ html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .btn.alt{border-
 html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero{background:#121a2a!important;border:1px solid #222e47!important;border-radius:22px;box-shadow:none!important}
 html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero::before{background:#c8ff3d!important}
 html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini{background:transparent!important;padding:0!important}
-html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini img{content:url(../img/logo-lima.png)}
+html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini img{content:url(../img/logo-jugador.png)}
 html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) :is(.sv-tl .on,.pcs .w,.avs button.on,.seg button.on,#sem .swd.p,.fsc button.on,.jgtl .on){background:#c8ff3d!important;color:#08100a!important}
 html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) :is(.sv-tl .on,.pcs .w,.avs button.on,.seg button.on,#sem .swd.p,.fsc button.on,.jgtl .on) *{color:#08100a!important}
 html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .pt1.ci,html[data-theme=dark] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .pcs>.pt1:nth-child(3){background:#c8ff3d!important}
@@ -456,7 +456,7 @@ html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .btn.alt{border
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero{background:#121a2a!important;border:1px solid #222e47!important;border-radius:22px;box-shadow:none!important}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero::before{background:#c8ff3d!important}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini{background:transparent!important;padding:0!important}
-html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini img{content:url(../img/logo-lima.png)}
+html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini img{content:url(../img/logo-jugador.png)}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) :is(.sv-tl .on,.pcs .w,.avs button.on,.seg button.on,#sem .swd.p,.fsc button.on,.jgtl .on){background:#c8ff3d!important;color:#08100a!important}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) :is(.sv-tl .on,.pcs .w,.avs button.on,.seg button.on,#sem .swd.p,.fsc button.on,.jgtl .on) *{color:#08100a!important}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .pt1.ci,html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .pcs>.pt1:nth-child(3){background:#c8ff3d!important}
@@ -469,7 +469,7 @@ html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero{backgroun
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero::before{background:#c8ff3d!important}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .hero :is(h1,h2,p){color:#fff!important}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini,html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini span{background:transparent!important;padding:0!important;box-shadow:none!important}
-html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini img{content:url(../img/logo-lima-claro.png)}
+html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .lgini img{content:url(../img/logo-jugador-claro.png)}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .btn:not(.alt):not(.del){background:#c8ff3d!important;background-image:none!important;color:#08100a!important;box-shadow:none!important;border-color:transparent!important}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) .btn.alt:not(.hero *){color:#0b101c!important;border-color:#b9c99a!important;background:#fff!important}
 html[data-theme=light] body :is(#app,#nav,#modal,.mod,#_a#_b#_c) :is(.seg button.on,.fsc button.on,.avs button.on,.jgtl>.on,.tiles>.on,.tls>.on,.sv-tl .on,.pcs .w,#sem .swd.p,.pt1.ci,.jgn,.avn,.pnum){background:#c8ff3d!important;background-image:none!important;color:#08100a!important}

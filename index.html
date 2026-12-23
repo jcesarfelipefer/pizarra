@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
 <!-- PizarraOnce Entrenadores. © 2026 Cesar Felipe Fernández. Todos los derechos reservados. Prohibida su copia, modificación o redistribución sin autorización expresa. -->
-<meta charset="utf-8"><meta name="author" content="Cesar Felipe Fernández"><meta name="copyright" content="© 2026 Cesar Felipe Fernández"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="author" content="Cesar Felipe Fernández"><meta name="copyright" content="© 2026 Cesar Felipe Fernández"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PizarraOnce · Entrenamientos y preparación física</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231f4e8c%27/%3E%3C/svg%3E">
 <script src="vendor/chart.umd.min.js"></script>
-<meta name="theme-color" content="#c8ff3d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v6-192.png"><link rel="apple-touch-icon" href="icon-v6-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PizarraOnce">
+<meta name="theme-color" content="#c8ff3d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v6-192.png"><link rel="apple-touch-icon" href="icon-v6-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PizarraOnce">
 <link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=cabinet-grotesk@700,800&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=cabinet-grotesk@700,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#f1f5e6;--surface:#fff;--surface2:#f1f5e6;--ink:#0b101c;--muted:#5a6a85;--line:#dbe2ee;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:#f1f5e6;--danger:#c42b2b;--shadow:0 1px 2px rgba(11,16,28,.05),0 6px 24px rgba(11,16,28,.07);--r:14px;--side:244px}
 [data-theme=dark]{--bg:#0b101c;--surface:#101828;--surface2:#19233a;--ink:#f1f5e6;--muted:#92a3c2;--line:#24304a;--accent:#d9f59a;--accent-ink:#0b101c;--accent-soft:#0b101c;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35)}
@@ -275,6 +275,9 @@ html[data-theme=dark][data-theme] body #toast{background:#1b2538!important;color
 #pzl :is(input,button):focus-visible{outline:3px solid #c8ff3d;outline-offset:2px}}</style>
 </head>
 <body>
+<div id="pzl"><form id="pzf" onsubmit="return false"><h2>Pizarra<span>Once</span></h2><p id="pzh"></p><label>Correo<input type="email" id="pzc" autocomplete="username" autocapitalize="none" required></label><label>Contraseña<input type="password" id="pzp" required></label><label id="pz2r">Repite la contraseña<input type="password" id="pzp2" autocomplete="new-password"></label><p id="pzm" role="alert"></p><button id="pzgo">Entrar</button><button type="button" id="pzolv">He olvidado la contraseña</button></form></div>
+<div id="pzload" style="position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:#05080f;color:#f1f5e6;font:600 18px system-ui;text-align:center;visibility:visible!important">Cargando PizarraOnce…<small id="pzerr" style="font:13px system-ui;color:#ff9b9b"></small></div>
+<script>addEventListener('error',function(e){var x=document.getElementById('pzerr');if(!e.message)return;var t=e.message+' (línea '+e.lineno+')';if(x)x.textContent=t;var z=document.getElementById('pzm');if(z)z.textContent=t});addEventListener('DOMContentLoaded',function(){var x=document.getElementById('pzload'),t=document.getElementById('pzerr');if(x&&!t.textContent)x.remove()})</script>
 <div class="shell"><aside class="side"><div class="brand"><span>Pizarra<span class="bon">Once</span></span></div><nav id="nav" aria-label="Secciones"></nav><div class="sidefoot"><b>Consejo</b>Registra cada tarea que uses para ver qué trabajas más.<div class="copy" style="margin-top:10px">© 2026 Cesar Felipe Fernández</div></div></aside>
 <div class="content"><div class="topbar"><span class="mbrand"><span>Pizarra<span class="bon">Once</span></span></span><span class="sp"></span><span class="chip" id="estado">Cargando…</span><button class="icon-btn" id="theme" aria-label="Cambiar tema" onclick="toggleTheme()"></button></div><main id="app"><div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main><div class="copy">© 2026 Cesar Felipe Fernández. Todos los derechos reservados.</div></div></div><div class="toast" id="toast"></div>
 <script>window.__API_BASE__='__PORT_8000__';</script>
@@ -3551,9 +3554,8 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 const mail=async m=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m.trim().toLowerCase())));
 const deriva=async(p,salt)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:310000},k,256))};
 const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
-const box=document.createElement('div');box.id='pzl';
-box.innerHTML='<form id="pzf"><h2>Pizarra<span>Once</span></h2><p id="pzh"></p><label>Correo<input type="email" id="pzc" autocomplete="username" autocapitalize="none" required></label><label>Contraseña<input type="password" id="pzp" required></label><label id="pz2r">Repite la contraseña<input type="password" id="pzp2" autocomplete="new-password"></label><p id="pzm" role="alert"></p><button id="pzgo">Entrar</button><button type="button" id="pzolv">He olvidado la contraseña</button></form>';
-document.body.appendChild(box);
+const box=document.getElementById('pzl');
+
 const q=s=>box.querySelector(s),primera=!saved();
 q('#pzh').textContent=primera?'Primera vez en este dispositivo: escribe tu correo y elige una contraseña de al menos 8 caracteres.':'Escribe tu correo y tu contraseña para entrar.';
 q('#pz2r').hidden=!primera;q('#pzp2').required=primera;q('#pzp').autocomplete=primera?'new-password':'current-password';

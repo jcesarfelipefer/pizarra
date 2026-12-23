@@ -262,6 +262,17 @@ main{padding-bottom:120px!important}
 </style><style id="brcss">.brand i{background:#fff!important;border:1.5px solid #cfe3a0;width:34px!important;height:34px!important;border-radius:10px!important;overflow:hidden}.brand i img{width:28px;height:28px;object-fit:contain}.bon{color:var(--accent,#3f6b00)}[data-theme=dark] .bon{color:var(--accent,#3f6b00)}.mbrand{display:none;align-items:center;gap:8px}.mbimg{width:26px;height:26px;object-fit:contain;background:#fff;border-radius:8px;padding:2px;border:1.5px solid #cfe3a0}@media(max-width:860px){.mbrand{display:inline-flex!important}}
 html[data-theme=dark][data-theme] body #toast{background:#1b2538!important;color:#fff!important;box-shadow:inset 0 0 0 2px #c8ff3d,0 8px 24px #0008}html[data-theme=dark][data-theme] body #toast button{color:#c8ff3d!important}html[data-theme=dark] .avc small{color:#a9b6cf}
 @media screen and (min-width:861px){html body :is(#lista,#calSes)>.card.mcDia{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;align-content:start;align-items:start}html body :is(#lista,#calSes)>.card.mcDia>*{grid-column:1/-1;min-width:0}html body :is(#lista,#calSes)>.card.mcDia>.part{grid-column:auto;align-self:stretch}html body :is(#lista,#calSes)>.card.mcDia>.sv-tl{max-width:520px}}</style>
+<script>try{if(sessionStorage.getItem('pizarra-abierta')!=='1')document.documentElement.classList.add('pzlock')}catch(e){document.documentElement.classList.add('pzlock')}</script>
+<style>#pzl{display:none}html.pzlock body>*:not(#pzl){visibility:hidden!important}
+@media screen{html.pzlock{overflow:hidden}html.pzlock #pzl{display:flex;position:fixed;inset:0;z-index:2147483000;overflow:auto;padding:20px;background:#05080f;visibility:visible}
+#pzl form{margin:auto;width:100%;max-width:360px;background:#1b2540;border:1px solid #46588a;border-radius:22px;padding:26px 22px;color:#f1f5e6;box-sizing:border-box}
+#pzl h2{display:block;gap:0;margin:0 0 6px;font-size:28px;color:#f1f5e6}#pzl h2 span{color:#c8ff3d}#pzl p{margin:0 0 8px;color:#d5ddec;font-size:14px;line-height:1.45}
+#pzl label{display:block;margin:14px 0 0;font-size:13px;font-weight:600;color:#d5ddec}#pzl label[hidden]{display:none}
+#pzl input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font-size:16px;border-radius:12px;border:1px solid #5a6fa8;background:#2a3658;color:#fff}
+#pzl button{display:block;width:100%;min-height:46px;margin-top:10px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+#pzl #pzgo{margin-top:18px;border:0;background:#c8ff3d;color:#08100a}#pzl #pzolv{background:none;border:1px solid #5a6fa8;color:#f1f5e6}
+#pzl #pzm{min-height:20px;margin:10px 0 0;color:#ff9b9b}
+#pzl :is(input,button):focus-visible{outline:3px solid #c8ff3d;outline-offset:2px}}</style>
 </head>
 <body>
 <div class="shell"><aside class="side"><div class="brand"><span>Pizarra<span class="bon">Once</span></span></div><nav id="nav" aria-label="Secciones"></nav><div class="sidefoot"><b>Consejo</b>Registra cada tarea que uses para ver qué trabajas más.<div class="copy" style="margin-top:10px">© 2026 Cesar Felipe Fernández</div></div></aside>
@@ -1822,7 +1833,7 @@ const _om0=openModal;
 openModal=function(h){_om0(h);const m=document.getElementById('modal');if(!m)return;m.querySelectorAll('form').forEach(f=>{if(f.querySelector('.btn-cancelar'))return;if([...f.querySelectorAll('button')].some(x=>/^Cancelar$/.test(x.textContent.trim())))return;const sb=[...f.querySelectorAll('button')].find(x=>!x.type||x.type==='submit');if(!sb)return;const c=document.createElement('button');c.type='button';c.className='btn alt btn-cancelar';c.textContent='Cancelar';c.onclick=closeModal;sb.after(' ',c)})};
 barraAtras();
 {const _s=R.sesiones;R.sesiones=function(){_s();const a=document.getElementById('app');if(!a)return;const p=document.createElement('p');p.className='muted';p.style.marginTop='14px';p.innerHTML='<a style="cursor:pointer;text-decoration:underline" onclick="addSesEj()">Añadir sesiones de ejemplo de cada tipo</a> · <a style="cursor:pointer;text-decoration:underline" onclick="quitarSesEj()">Quitar sesiones de ejemplo</a>';a.appendChild(p)}}
-lkPantalla();
+/* v183: acceso nuevo al final de la página */
 
 /* ====== ASISTENCIA Y CONVOCATORIAS ====== */
 function convP(p,jid){if(!p.conv&&!p.convOk&&p.fecha==='2026-11-21'&&typeof convRV==='function')convRV();if(p.conv)return p.conv[jid]||0;if(p.prep&&p.prep.convoc&&Object.keys(p.prep.convoc).length<(S.jugadores||[]).length)return p.prep.convoc[jid]?1:0;return(+(p.mins||{})[jid]>0||(p.tit||{})[jid])?1:0}
@@ -3534,4 +3545,34 @@ html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .pcs>div.w{background:#
 html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .pcs>div.w :is(b,span){color:#08100a!important}
 html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) #partSem#partSem{border:2px solid #c8ff3d!important}
 }</style>
+<script id="acc183">
+(()=>{const KEY='pizarra-acceso',SES='pizarra-abierta',MAIL='74c70e8ddeef26b9417430dd089e672d3ba1e87823d1909cc38884fc6f6f1fd5';
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const mail=async m=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m.trim().toLowerCase())));
+const deriva=async(p,salt)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:310000},k,256))};
+const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const box=document.createElement('div');box.id='pzl';
+box.innerHTML='<form id="pzf"><h2>Pizarra<span>Once</span></h2><p id="pzh"></p><label>Correo<input type="email" id="pzc" autocomplete="username" autocapitalize="none" required></label><label>Contraseña<input type="password" id="pzp" required></label><label id="pz2r">Repite la contraseña<input type="password" id="pzp2" autocomplete="new-password"></label><p id="pzm" role="alert"></p><button id="pzgo">Entrar</button><button type="button" id="pzolv">He olvidado la contraseña</button></form>';
+document.body.appendChild(box);
+const q=s=>box.querySelector(s),primera=!saved();
+q('#pzh').textContent=primera?'Primera vez en este dispositivo: escribe tu correo y elige una contraseña de al menos 8 caracteres.':'Escribe tu correo y tu contraseña para entrar.';
+q('#pz2r').hidden=!primera;q('#pzp2').required=primera;q('#pzp').autocomplete=primera?'new-password':'current-password';
+q('#pzgo').textContent=primera?'Crear y entrar':'Entrar';q('#pzolv').hidden=primera;if(primera)q('#pzolv').style.display='none';
+const abrir=()=>{try{sessionStorage.setItem(SES,'1')}catch{}document.documentElement.classList.remove('pzlock');dispatchEvent(new Event('resize'))};
+q('#pzf').onsubmit=async e=>{e.preventDefault();const say=t=>q('#pzm').textContent=t,p=q('#pzp').value,s=saved(),go=q('#pzgo');go.disabled=true;say('');
+ try{if(await mail(q('#pzc').value)!==MAIL)return say('Correo o contraseña incorrectos.');
+  if(!s){if(p.length<8)return say('La contraseña necesita al menos 8 caracteres.');if(p!==q('#pzp2').value)return say('Las dos contraseñas no coinciden.');const salt=hex(crypto.getRandomValues(new Uint8Array(16)));localStorage.setItem(KEY,JSON.stringify({salt,hash:await deriva(p,salt)}));localStorage.removeItem('pizarra-lock')}
+  else if(await deriva(p,s.salt)!==s.hash)return say('Correo o contraseña incorrectos.');
+  q('#pzp').value=q('#pzp2').value='';abrir()}
+ catch{say('No se ha podido comprobar la contraseña en este navegador.')}finally{go.disabled=false}};
+q('#pzolv').onclick=()=>{if(!confirm('Se borrarán los datos guardados en ESTE dispositivo y podrás crear otra contraseña. Lo que esté sincronizado sigue en tu Google Drive; lo que no se haya subido se perderá.\n\n¿Continuar?'))return;
+ Object.keys(localStorage).filter(k=>k.startsWith('pizarra-')&&!k.startsWith('pizarra-jugador')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();location.reload()};
+if(saved()&&sessionStorage.getItem(SES)==='1')abrir();else{document.documentElement.classList.add('pzlock');q('#pzc').focus()}
+window.cerrarSesion=()=>{try{sessionStorage.removeItem(SES)}catch{}location.reload()};
+const d0=R.datos;R.datos=function(){d0();const a=document.getElementById('app');
+ a.querySelectorAll('.card').forEach(c=>{const h=c.querySelector('h3');if(h&&h.textContent==='Acceso con usuario y contraseña')c.remove()});
+ const c=document.createElement('div');c.className='card';c.style.marginTop='16px';
+ c.innerHTML='<h3>Sesión</h3><p class="muted">PizarraOnce pide tu correo y tu contraseña al abrirse. Es un bloqueo de pantalla en este dispositivo: no cifra los datos.</p><button class="btn alt" onclick="cerrarSesion()">Cerrar sesión</button>';a.appendChild(c)};
+})();
+</script>
 </body></html>

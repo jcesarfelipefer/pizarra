@@ -3546,7 +3546,7 @@ html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .pcs>div.w :is(b,span){
 html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) #partSem#partSem{border:2px solid #c8ff3d!important}
 }</style>
 <script id="acc183">
-(()=>{const KEY='pizarra-acceso',SES='pizarra-abierta',MAIL='74c70e8ddeef26b9417430dd089e672d3ba1e87823d1909cc38884fc6f6f1fd5';
+(()=>{const KEY='pizarra-acceso',SES='pizarra-abierta',MAIL='ef2fe268774a761b4281e82eee471014a39ce3508b0b536be901a7a57f00347d';
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const mail=async m=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m.trim().toLowerCase())));
 const deriva=async(p,salt)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:310000},k,256))};

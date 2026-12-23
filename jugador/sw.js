@@ -1,4 +1,4 @@
-const V='pizarra-jugador-v49';
+const V='pizarra-jugador-v50';
 const SHELL=['./','index.html','manifest.webmanifest','icon-v9-180.png','icon-v9-192.png','icon-v9-512.png','../img/logo-horizontal.png','icon-v9-maskable-192.png','icon-v9-maskable-512.png','../img/logo-jugador.png','../img/logo-jugador-claro.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

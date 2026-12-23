@@ -3463,21 +3463,38 @@ html body #recon{display:inline-flex;flex-direction:row;align-items:center;justi
 @media screen and (max-width:430px){html body :has(> #recon){column-gap:5px!important}html body :has(> #recon) > .icon-btn{width:34px!important;min-width:34px!important;padding:0!important;margin-left:0!important;margin-right:0!important}}
 @media print{#recon{display:none!important}}</style>
 <script id="recjs">/* v180 */
-window.reconectar=async()=>{const b=document.getElementById('recon');if(!b||b.getAttribute('aria-busy')==='true')return;b.setAttribute('aria-busy','true');
- try{await new Promise(ok=>setTimeout(ok,600));
-  if(!navigator.onLine)throw 0;
+const recWait=ms=>new Promise(ok=>setTimeout(ok,ms));
+const recFlag=v=>{try{sessionStorage.setItem('pizarra-recon',v)}catch{}};
+setTimeout(()=>gdScript().catch(()=>{}),800);
+window.reconectar=async()=>{const b=document.getElementById('recon');if(!b||b.getAttribute('aria-busy')==='true')return;
+ if(!navigator.onLine){toast('Sin conexión a internet: inténtalo de nuevo');return}
+ b.setAttribute('aria-busy','true');const nuevo=!gd.on;if(!gd.cid)gd.cid=GD_CID_DEF;
+ let tok=null;
+ if(!gdStandalone()){gd.tok=null;tok=gdToken().then(()=>true,()=>false)}
+ try{
   const h=await fetch('sw.js?x='+Date.now(),{method:'HEAD',cache:'no-store'});if(!h.ok)throw 0;
   const r=await fetch(location.href.split('#')[0],{cache:'reload'});if(!r.ok)throw 0;
   if('serviceWorker' in navigator){const g=await navigator.serviceWorker.getRegistration();if(g)await g.update().catch(()=>{})}
-  for(let i=0;i<50&&gd.busy;i++)await new Promise(ok=>setTimeout(ok,100));
-  try{sessionStorage.setItem('pizarra-recon',gd.on?'drive':'sin')}catch{}
-  if(gd.on){gd.tok=null;try{localStorage.removeItem('pizarra-gdtok')}catch{};await gdToken().catch(()=>{})}
-  location.reload()}
+  for(let i=0;i<50&&gd.busy;i++)await recWait(100);
+  recFlag(nuevo?'conectar':'drive');
+  if(tok){if(!await tok)recFlag('fallo');location.reload()}
+  else{gd.tok=null;try{localStorage.removeItem('pizarra-gdtok')}catch{};await gdRedir()}}
  catch{b.removeAttribute('aria-busy');toast('Sin conexión a internet: inténtalo de nuevo')}};
-try{const m=sessionStorage.getItem('pizarra-recon');if(m){sessionStorage.removeItem('pizarra-recon');setTimeout(()=>{
- if(gd.on)toast(gd.pend?'App actualizada. Google Drive no ha conectado: pulsa el aviso de arriba':'App actualizada y Google Drive conectado');
- else{go('datos');setTimeout(()=>{const c=document.getElementById('gdcid'),k=c&&c.closest('.card');if(k){k.style.scrollMarginTop='90px';k.scrollIntoView({block:'start'})}toast('App actualizada. Para usar Google Drive, pulsa Conectar')},200)}},2500)}}catch{}
-(()=>{const e=document.getElementById('estado');if(!e||document.getElementById('recon'))return;e.insertAdjacentHTML('afterend','<button type="button" class="icon-btn" id="recon" title="Recargar con la última versión" aria-label="Reconectar" onclick="reconectar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 3v5h5M4 13a8 8 0 0 0 14.500 4.500L20 16M20 21v-5h-5"/></svg><span>Reconectar</span></button>')})();
+async function recConectar(){
+ if(!gd.tok||gd.exp<Date.now())throw new Error('sin permiso');
+ const f=await gdBuscar();let d=null;
+ if(f){d=await gdLeer(f.id);
+  if(!confirm('Google Drive ya tiene datos del equipo.\n\nAceptar: cargarlos en este dispositivo (sustituyen a los que hay aquí).\nCancelar: no conectar y dejar todo como está.'))return false;
+  try{localStorage.setItem('pizarra-antes-drive',JSON.stringify(S))}catch{}}
+ gd.on=true;gd.pend=false;gd.fid=f?f.id:'';if(!gd.nombre)gd.nombre='Entrenador';
+ if(d&&d.jugadores)gdCarga(d);
+ gdCfg();await gdTurno(false);await gdEscribir();if(typeof save==='function'&&!gd.ro)save();nav();R[tab]&&R[tab]();
+ estado(gd.ro?'Solo lectura: edita otro entrenador':'Sincronizado con Google Drive');return true}
+try{const m=sessionStorage.getItem('pizarra-recon');if(m){sessionStorage.removeItem('pizarra-recon');setTimeout(async()=>{
+ const mal='App actualizada. Google Drive no ha conectado: pulsa Reconectar otra vez';
+ try{if(m==='conectar')toast(await recConectar()?'App actualizada y Google Drive conectado':'App actualizada. Google Drive sin conectar');
+  else toast(m==='fallo'||!gd.on||gd.pend?mal:'App actualizada y Google Drive conectado')}catch{toast(mal)}},3000)}}catch{}
+(()=>{const e=document.getElementById('estado');if(!e||document.getElementById('recon'))return;e.insertAdjacentHTML('afterend','<button type="button" class="icon-btn" id="recon" title="Actualizar la app y conectar Google Drive" aria-label="Reconectar" onclick="reconectar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 3v5h5M4 13a8 8 0 0 0 14.500 4.500L20 16M20 21v-5h-5"/></svg><span>Reconectar</span></button>')})();
 </script>
 <style id="mat181">@media print{
 body #printSes .ph small,body #printSes .ph div{color:#fff!important;opacity:1}
@@ -3500,4 +3517,21 @@ window.materialSesion=s=>{const M=new Map();
  const box='<div class="matb"><h3>Material necesario</h3><ul>'+L.map(t=>'<li><i></i>'+esc(t)+'</li>').join('')+'</ul></div>';
  const at=['<p class="pm"','<div class="pp"','</section>'].map(k=>x.indexOf(k)).find(i=>i>=0);return x.slice(0,at)+box+x.slice(at)}}
 </script>
+<style id="dk182">@media screen{
+html[data-theme=dark],html[data-theme=dark] body{--bg:#05080f!important;--surface:#1b2540!important;--surface2:#2a3658!important;--line:#46588a!important;--muted:#d5ddec!important;background-color:#05080f!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) :is(.card,.hcard,.evrow,.pcs>div,.sv-tl>div:not(.on),.cd,details.pal2,.rgc){background-color:#1b2540!important;border:1px solid #46588a!important}
+html[data-theme=dark] body #app .card.svc .part{border-color:#46588a}
+html[data-theme=dark] body #app .card.svc .part.c{border-left-color:#e0a21b}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .cd.fuera{background-color:#10172a!important;border-color:#2a3658!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) :is(.btn.alt,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.pcd-c span,.pcd-d,.sv-ch span,.sv-ob,.equip,.sv-tl>div:not(.on)){background-color:#2a3658!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) :is(.btn.alt,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:1px solid #5a6fa8!important}
+html[data-theme=dark] body #modal .mbox{background:#141c31!important;border:1px solid #5a6fa8!important}
+html[data-theme=dark] body :is(nav,#nav,aside){background-color:#111a2f!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .hero{background:#1b2540!important;border:1px solid #46588a!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .card.pcprox{border-color:#c8ff3d!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .card.pcd{border-left-width:7px!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .pcs>div.w{background:#c8ff3d!important;border-color:#c8ff3d!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) .pcs>div.w :is(b,span){color:#08100a!important}
+html[data-theme=dark] body :is(#app,#modal,#_a#_b#_c#_d) #partSem#partSem{border:2px solid #c8ff3d!important}
+}</style>
 </body></html>

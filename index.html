@@ -3479,4 +3479,25 @@ try{const m=sessionStorage.getItem('pizarra-recon');if(m){sessionStorage.removeI
  else{go('datos');setTimeout(()=>{const c=document.getElementById('gdcid'),k=c&&c.closest('.card');if(k){k.style.scrollMarginTop='90px';k.scrollIntoView({block:'start'})}toast('App actualizada. Para usar Google Drive, pulsa Conectar')},200)}},2500)}}catch{}
 (()=>{const e=document.getElementById('estado');if(!e||document.getElementById('recon'))return;e.insertAdjacentHTML('afterend','<button type="button" class="icon-btn" id="recon" title="Recargar con la última versión" aria-label="Reconectar" onclick="reconectar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 3v5h5M4 13a8 8 0 0 0 14.500 4.500L20 16M20 21v-5h-5"/></svg><span>Reconectar</span></button>')})();
 </script>
+<style id="mat181">@media print{
+body #printSes .ph small,body #printSes .ph div{color:#fff!important;opacity:1}
+body #printSes .pp{background:#3f6b00!important;color:#fff!important}
+body #printSes .matb{border:2px solid #3f6b00;border-radius:10px;padding:8px 12px;margin:0 0 10px;break-inside:avoid;color:#0b101c}
+body #printSes .matb h3{margin:0 0 6px;font-size:14px;color:#3f6b00;text-transform:uppercase}
+body #printSes .matb ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 14px}
+body #printSes .matb li{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+body #printSes .matb li i{width:12px;height:12px;border:1.5px solid #0b101c;border-radius:3px;flex:none}
+}</style>
+<script id="matjs">/* v181 */
+window.materialSesion=s=>{const M=new Map();
+ const add=txt=>String(txt||'').split(/[,;+\n]| y (?=[a-záéíóú0-9])/i).forEach(x=>{x=x.trim().replace(/\.$/,'');if(!x||/^(ninguno|nada|sin material)$/i.test(x))return;
+  const m=x.match(/^(\d+)\s+(.+)$/),n=m?+m[1]:0,nom=m?m[2]:x;
+  const k=nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).map(w=>w.replace(/([lnrd])es$/,'$1').replace(/([^s])s$/,'$1')).join(' ');
+  const o=M.get(k);if(!o||n>o.n)M.set(k,{n,t:x.charAt(0).toUpperCase()+x.slice(1)})});
+ Object.values(s.parts||{}).flat().forEach(t=>{const T=tareaDe(t);if(T)add(T.material)});add(s.mat);
+ return[...M].filter(([k,o])=>o.n||![...M.keys()].some(j=>j.startsWith(k+" "))).map(([k,o])=>o.t)};
+{const h=htmlImpSesion;htmlImpSesion=function(s){let x=h(s).replace(/<p class="pm"><b>Material:<\/b>[\s\S]*?<\/p>/,'');const L=materialSesion(s);if(!L.length)return x;
+ const box='<div class="matb"><h3>Material necesario</h3><ul>'+L.map(t=>'<li><i></i>'+esc(t)+'</li>').join('')+'</ul></div>';
+ const at=['<p class="pm"','<div class="pp"','</section>'].map(k=>x.indexOf(k)).find(i=>i>=0);return x.slice(0,at)+box+x.slice(at)}}
+</script>
 </body></html>

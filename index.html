@@ -3314,13 +3314,30 @@ try{nav()}catch(e){}
  window.tpImport=async file=>{if(!file)return;try{const L=JSON.parse(await file.text());if(L.pizarraonce!=='tareas'||!Array.isArray(L.tareas))throw 0;
    await guarda(L.tareas.filter(t=>t&&t.img&&/^data:image\/(jpeg|png);base64,/.test(t.img)&&/^[\w-]+$/.test(t.fondo)).map(t=>[t.fondo,t.img]));
    S.tareas=S.tareas||[];const hay=new Set(S.tareas.map(y=>y.id));let n=0;
-   L.tareas.forEach(t=>{if(t&&t.titulo&&hay.has(t.id)){const y=S.tareas.find(x=>x.id===t.id);if(y.cuaderno&&y.cuaderno===t.cuaderno&&y.editada===t.editada)y.titulo=t.titulo}if(!t||!t.titulo||!/^[\w-]+$/.test(t.id)||hay.has(t.id))return;const c={...t,els:Array.isArray(t.els)?t.els:[],descripcion:t.descripcion||'',creada:t.creada||hoy(),editada:t.editada||hoy(),origen:t.origen||'Compartida'};delete c.img;S.tareas.push(c);hay.add(c.id);n++});
+   (file.soloImg?[]:L.tareas).forEach(t=>{if(t&&t.titulo&&hay.has(t.id)){const y=S.tareas.find(x=>x.id===t.id);if(y.cuaderno&&y.cuaderno===t.cuaderno&&y.editada===t.editada)y.titulo=t.titulo}if(!t||!t.titulo||!/^[\w-]+$/.test(t.id)||hay.has(t.id))return;const c={...t,els:Array.isArray(t.els)?t.els:[],descripcion:t.descripcion||'',creada:t.creada||hoy(),editada:t.editada||hoy(),origen:t.origen||'Compartida'};delete c.img;S.tareas.push(c);hay.add(c.id);n++});
    if(Array.isArray(L.cuadernos)){const M=new Map((S.cuadernos||[]).map(c=>[c.n,c]));L.cuadernos.forEach(c=>{if(c&&c.n)M.set(c.n,{n:String(c.n),t:String(c.t||''),f:+c.f||0,urls:[].concat(c.urls||c.url||[]).filter(u=>/^https:\/\/(drive|docs)\.google\.com\//.test(u))})});S.cuadernos=[...M.values()]}
-   save();R[tab]();toast(n?n+(n==1?' tarea añadida':' tareas añadidas'):'Tareas al día. Dibujos guardados en este dispositivo')}
+   save();if(tab!=='editor')R[tab]();toast(n?n+(n==1?' tarea añadida':' tareas añadidas'):'Tareas al día. Dibujos guardados en este dispositivo');return true}
   catch(e){console.error(e);toast('No se pudo añadir: revisa que sea el archivo de tareas de PizarraOnce')}};
  window.tsImport=window.tpImport;
 
  window.tpVer=n=>{tf.tipo='';tf.cat='';tf.q='';tf.cuad=n;go('historico')};
+ /* Cuadernos en línea: van cifrados con la app y se abren con un código, una sola vez */
+ const CVER='1';let cargando=false,fallo='';
+ const codigo=()=>(S&&S.cuadCod)||localStorage.getItem('pizarra-cuadcod')||'';
+ const repinta=()=>{if(tab==='guia'&&gTab==='cuad')R.guia()};
+ async function baja(cod){if(cargando)return;cargando=true;fallo='';repinta();
+  try{const r=await fetch('cuadernos.bin');if(!r.ok)throw'red';const b=new Uint8Array(await r.arrayBuffer());
+   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(cod),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:1000000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+   let claro;try{claro=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28))}catch{throw'codigo'}
+   const txt=await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+   if(!await tpImport({text:async()=>txt,soloImg:S.cuadVer===CVER&&(S.tareas||[]).some(t=>t.cuaderno)}))throw'otro';
+   localStorage.setItem('pizarra-cuadcod',cod);localStorage.setItem('pizarra-cuadver',CVER);S.cuadCod=cod;S.cuadVer=CVER;save()}
+  catch(e){console.warn(e);fallo=e==='codigo'?'El código no es correcto.':'No se han podido descargar. Revisa la conexión y vuelve a intentarlo.'}
+  cargando=false;repinta()}
+ const auto=()=>{const c=codigo();if(c&&!cargando&&!fallo&&(localStorage.getItem('pizarra-cuadver')!==CVER||!(S.tareas||[]).some(t=>t.cuaderno)))baja(c)};
+ window.tpActivar=()=>{const v=(document.getElementById('tpCod').value||'').trim();if(v)baja(v)};
+ setTimeout(auto,4000);
  const _gx=GUIA_X;let sel='Cuaderno 1';window.tpSel=n=>{sel=n;R.guia()};
  const BASE=[...[1,2,3,4,5,6,7,8,9].map(i=>'Cuaderno '+i),'Físicos con balón','Velocidad y agilidad','Plantillas semanales'];
  const corto=n=>n.replace(/^Cuaderno /,'').replace(/ con balón| y agilidad| semanales/,'');
@@ -3328,9 +3345,12 @@ try{nav()}catch(e){}
   const c=C.find(x=>x.n===sel),m=(S.tareas||[]).filter(t=>t.cuaderno===sel&&/^[\w-]+$/.test(t.id)).sort((a,b)=>a.id.localeCompare(b.id));
   const chips=`<div class="tpChips noprint">${N.map((n,i)=>`<button type="button" class="${/^Cuaderno \d+$/.test(n)?'':'tpW'}${n===sel?' on':''}" aria-pressed="${n===sel}" onclick="tpSel(${esc(JSON.stringify(n))})">${esc(corto(n))}</button>`).join('')}</div>`;
   const pdf=(c&&c.urls||[]).map((u,k,a)=>`<a class="btn alt" href="${esc(u)}" target="_blank" rel="noopener">${a.length>1?'PDF parte '+(k+1):'Abrir PDF'}</a>`).join('');
-  const ficha=`<div class="card" style="grid-column:1/-1"><h3>${esc(sel)}</h3>${c&&c.t?`<p>${esc(c.t)}</p>`:''}<p class="muted">${m.length?m.length+' tareas':c?'Solo PDF':'Todavía no está en este dispositivo. Añade el archivo de tareas más abajo.'}</p>${pdf?`<div class="row" style="flex-wrap:wrap;gap:8px">${pdf}</div>`:''}${m.length?`<div class="tpLista">${m.map((t,i)=>`<button type="button" onclick="abrirT('${t.id}')"><b>${i+1}</b><span>${esc(t.titulo)}</span></button>`).join('')}</div>`:''}</div>`;
-  const add=`<div class="card" style="grid-column:1/-1"><h3>Añadir cuadernos</h3><p class="muted">Elige el archivo de tareas (está en tu Google Drive, carpeta «PizarraOnce cuadernos»). Hazlo una vez en cada dispositivo.</p><label class="btn" style="display:inline-block">Elegir archivo<input type="file" accept=".json,application/json" hidden onchange="tpImport(this.files[0]);this.value=''"></label></div>`;
-  return`<div style="grid-column:1/-1">${chips}</div>`+ficha+add}}}};
+  const ficha=`<div class="card" style="grid-column:1/-1"><h3>${esc(sel)}</h3>${c&&c.t?`<p>${esc(c.t)}</p>`:''}<p class="muted">${m.length?m.length+' tareas':c?'Solo PDF':'Todavía no está en este dispositivo.'}</p>${pdf?`<div class="row" style="flex-wrap:wrap;gap:8px">${pdf}</div>`:''}${m.length?`<div class="tpLista">${m.map((t,i)=>`<button type="button" onclick="abrirT('${t.id}')"><b>${i+1}</b><span>${esc(t.titulo)}</span></button>`).join('')}</div>`:''}</div>`;
+  setTimeout(auto,0);
+  const listo=codigo()&&m.length;
+  const activa=cargando?`<div class="card" style="grid-column:1/-1" role="status"><h3>Descargando los cuadernos…</h3><p class="muted">Solo tarda la primera vez. No cierres la app.</p></div>`
+   :fallo||!codigo()?`<div class="card" style="grid-column:1/-1"><h3>Activar cuadernos</h3><p class="muted">Escribe tu código de cuadernos. Solo se pide una vez.</p><label for="tpCod">Código</label><input id="tpCod" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tu código" onkeydown="if(event.key==='Enter')tpActivar()">${fallo?`<p role="alert" style="color:#f87171">${fallo}</p>`:''}<div class="row" style="margin-top:8px"><button type="button" class="btn" onclick="tpActivar()">Activar</button></div></div>`:'';
+  return`<div style="grid-column:1/-1">${chips}</div>`+(listo&&!cargando&&!fallo?ficha:activa+ficha)}}}};
 
  const _h=R.historico;R.historico=function(){_h.apply(this,arguments);const fil=document.querySelector('#app .tsFil');if(!fil||fil.querySelector('[data-cuad]'))return;
   const C=[...new Set((S.tareas||[]).map(t=>t.cuaderno).filter(Boolean))];if(!C.length){tf.cuad='';return}
@@ -3778,4 +3798,33 @@ html[data-theme=dark] body:has(#gdc) #app#app#app#app#app#app .jgtl.jgtl>div :is
 html[data-theme=dark] body:has(#gdc) #app#app#app#app#app#app .jgtl.jgtl>div :is(svg,svg *),html[data-theme=dark] body:has(#gdc) #app#app#app#app#app#app .jgtl.jgtl>div.on :is(svg,svg *){color:#0f766e!important;stroke:#0f766e!important}
 }</style>
 <style id="marco192">@media screen{html[data-theme] body :has(>svg.tsvg):not(#tacFull,#tacFull *,#ptFull,#ptFull *,.ptc),html[data-theme] body #cv#cv,html[data-theme] body #tbox#tbox,html[data-theme] body .pitch.pitch,html[data-theme] body .ptw.ptw{background:linear-gradient(#e2e6e9,#e2e6e9) padding-box,linear-gradient(120deg,#115e59 0%,#0f766e 45%,#0e7490 100%) border-box!important;border:4px solid transparent!important;border-radius:16px!important}}</style>
+<style>
+.modal.anfull{padding:calc(env(safe-area-inset-top) + 44px) 14px calc(env(safe-area-inset-bottom) + 18px)!important}
+.modal.anfull .mbox{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;display:flex;flex-direction:column;overflow:hidden!important;padding:10px!important}
+.anfull .mbox>*{flex:0 0 auto}
+.anfull .mbox>#anSv{flex:1 1 0;min-height:0;position:relative;overflow:hidden;margin:6px 0}
+.anfull .mbox>.row{flex-wrap:nowrap!important}
+.anfull select{width:auto!important;min-width:0!important;flex:1 1 0!important;margin:0!important}
+.anfull select{background:#1b2538!important;color:#f2faf9!important}
+@media (max-height:500px){.modal.anfull{padding:14px 44px!important}.anfull .mbox>p{display:none}.anfull .mbox>#anSv{margin:2px 0}}
+</style>
+<script>
+(()=>{const _a=window.animarTarea;
+ const fit=()=>{const c=document.querySelector('.anfull #anSv'),s=c&&c.querySelector('svg');if(!s||!s.viewBox.baseVal)return;
+  const W=c.clientWidth,H=c.clientHeight,v=s.viewBox.baseVal,r=v.width/v.height,gira=H>W&&r>1;
+  const w=gira?Math.min(H,W*r):Math.min(W,H*r),h=w/r;
+  const pon=(k,x)=>s.style.setProperty(k,x,'important');
+  pon('position','absolute');pon('width',w+'px');pon('height',h+'px');pon('max-width','none');pon('max-height','none');pon('margin','0');
+  pon('left',(W-w)/2+'px');pon('top',(H-h)/2+'px');pon('transform-origin','50% 50%');pon('transform',gira?'rotate(90deg)':'none');
+  /* jugadores, conos, balones y rótulos se mantienen derechos y dentro del campo */
+  const els=(window.AN&&AN.els)||(typeof AN!=='undefined'&&AN.els)||[],caja=c.getBoundingClientRect();
+  s.querySelectorAll('[data-i]').forEach(g=>{const e=els[g.dataset.i];if(!e||!['jug','cam','con','bal','ent','txt'].includes(e.t))return;
+   let d=g.querySelector(':scope>g.derecho');if(!d){d=document.createElementNS('http://www.w3.org/2000/svg','g');d.setAttribute('class','derecho');d.append(...g.childNodes);g.append(d)}
+   d.removeAttribute('transform');if(!gira)return;const q=d.getBBox();d.setAttribute('transform',`rotate(-90 ${q.x+q.width/2} ${q.y+q.height/2})`);
+   if(e.t!=='txt')return;const z=d.getBoundingClientRect(),sr=s.getBoundingClientRect(),iz=Math.max(caja.left,sr.left),de=Math.min(caja.right,sr.right),dx=Math.max(0,iz+4-z.left)-Math.max(0,z.right-de+4);
+   if(dx){const M=g.getScreenCTM().inverse();d.setAttribute('transform',`translate(${M.a*dx} ${M.b*dx}) `+d.getAttribute('transform'))}})};
+ window.animarTarea=function(){const antes=document.getElementById('modal');_a.apply(this,arguments);const m=document.getElementById('modal');if(!m||m===antes||!m.querySelector('#anSv'))return;m.classList.add('anfull');m.addEventListener('click',e=>{if(e.target===m||e.target.id==='anSv')anStop()});fit();requestAnimationFrame(fit)};
+ addEventListener('resize',fit);
+})();
+</script>
 </body></html>

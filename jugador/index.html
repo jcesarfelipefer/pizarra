@@ -165,29 +165,140 @@ function tareaH(t){const T=t.k&&D.tar[t.k];let dib='';if(T&&T.x)dib=svgTarea(T.x
  const ch=(ic,v)=>v?`<span class="chip"><i>${ic}</i>${esc(v)}</span>`:'';
  return`<div class="tk">${dib?'<div class="tw">'+dib+'</div>':''}<div class="tkh"><h5>${esc(t.t)}</h5><span class="tmin">${t.m} min</span>${T&&T.x&&T.x.length?`<button type="button" class="btn sm" style="margin:0" onclick="anim('${t.k}')">Animar</button>`:''}</div>${T&&T.o?`<div class="tobj"><span>Objetivo</span>${esc(T.o)}</div>`:''}${T&&(T.e||T.m)?`<div class="chips" style="margin:8px 0">${ch('▢',T.e)}${ch('●',T.m)}</div>`:''}${T&&(T.d||T.n||T.c||T.v)?`<details class="tx"><summary>Cómo se juega</summary>${L('Descripción',T.d)}${L('Normas',T.n)}${L('Consignas',T.c)}${L('Variantes',T.v)}</details>`:''}</div>`}
 const AN={};
-function anBuild(els){const ACT=['jug','cam','ent','com','por','ata'];const init={},kind={};els.forEach((e,i)=>{if(ACT.includes(e.t)||e.t==='bal'){init[i]={x:e.x||0,y:e.y||0};kind[i]=e.t==='bal'?'b':'a'}});
- let hasBall=Object.values(kind).includes('b');const ar=els.map((e,i)=>({e,i})).filter(o=>o.e.t==='fle');
- if(!hasBall&&ar.length){const f=ar.find(o=>['solida','larga','curva','fina'].includes(o.e.st||'solida'))||ar[0];init.g={x:f.e.x1,y:f.e.y1};kind.g='b'}
- const pos=JSON.parse(JSON.stringify(init));const near=(x,y,k,r)=>{let b=null,bd=1e9;Object.keys(pos).forEach(i=>{if(kind[i]!==k)return;const d=Math.hypot(pos[i].x-x,pos[i].y-y);if(d<bd){bd=d;b=i}});return b!==null&&bd<=r?b:null};
- let gi=0;const gh=(k,a)=>{const key='h'+(gi++);init[key]={x:a.x,y:a.y};pos[key]={x:a.x,y:a.y};kind[key]=k;return key};
- const phases=[];let cur=null;
- ar.forEach(o=>{const e=o.e,st=e.st||'solida',a={x:e.x1,y:e.y1},b={x:e.x2,y:e.y2};const mv=[];const bez=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return st==='curva'?{x:(a.x+b.x)/2-dy*.35,y:(a.y+b.y)/2+dx*.35}:null};
-  if(['solida','larga','curva','fina'].includes(st)){let bl=near(a.x,a.y,'b',90)||near(a.x,a.y,'b',400);if(bl===null)bl=gh('b',a);mv.push({k:bl,from:{...a},to:b,c:bez(a,b)})}
-  else if(st==='punteada'){let ac=near(a.x,a.y,'a',90)||near(a.x,a.y,'a',200);if(ac===null)ac=gh('a',a);mv.push({k:ac,from:{...pos[ac]},to:b})}
-  else{let ac=near(a.x,a.y,'a',90)||near(a.x,a.y,'a',200);if(ac===null)ac=gh('a',a);mv.push({k:ac,from:{...pos[ac]},to:b});const bl=near(pos[ac].x,pos[ac].y,'b',90);if(bl!==null)mv.push({k:bl,from:{...pos[bl]},to:{x:b.x+(b.x>a.x?22:-22),y:b.y+10}})}
-  if(!cur||mv.some(m=>cur.mv.some(c=>c.k===m.k))){cur={mv:[],arrows:[],dur:0};phases.push(cur)}
-  mv.forEach(m=>{m.d=Math.max(.5,Math.hypot(m.to.x-m.from.x,m.to.y-m.from.y)/(st==='punteada'?260:st==='onda'||st==='zig'?200:520));cur.mv.push(m);cur.dur=Math.max(cur.dur,m.d)});cur.arrows.push(o.i);mv.forEach(m=>pos[m.k]={...m.to})});
- const moved=new Set();phases.forEach(p=>p.mv.forEach(m=>moved.add(m.k)));
- if(!phases.length){const act=Object.keys(init).filter(k=>kind[k]==='a');if(act.length>1){let bk=Object.keys(init).find(k=>kind[k]==='b');if(bk===undefined)bk=gh('b',{x:init[act[0]].x+16,y:init[act[0]].y+10});let c0={...init[bk]};const n=act.length;for(let i=0;i<Math.min(10,n+3);i++){const a=init[act[(i+1)%n]],to={x:a.x+16,y:a.y+10};const d=Math.max(.6,Math.hypot(to.x-c0.x,to.y-c0.y)/520);phases.push({mv:[{k:bk,from:{...c0},to,d}],arrows:[],dur:d});c0=to}}}
- let t=0;phases.forEach(p=>{p.s=t;t+=p.dur+.35});return{init,kind,phases,total:t,idle:new Set(Object.keys(init).filter(k=>kind[k]==='a'&&!moved.has(k)))}}
-function anPos(A,t){const out={};Object.keys(A.init).forEach(k=>{let p=A.init[k];for(const ph of A.phases){const m=ph.mv.find(x=>x.k===k);if(!m)continue;if(t>=ph.s+m.d){p=m.to;continue}if(t>=ph.s){let u=Math.min(1,(t-ph.s)/m.d);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;const f=m.from,o=m.to;if(m.c){const a=1-u;p={x:a*a*f.x+2*a*u*m.c.x+u*u*o.x,y:a*a*f.y+2*a*u*m.c.y+u*u*o.y}}else p={x:f.x+(o.x-f.x)*u,y:f.y+(o.y-f.y)*u}}break}out[k]=p});if(A.idle)A.idle.forEach(k=>{const q=out[k];if(!q)return;const s=parseInt(String(k).replace(/\D/g,''))||1;out[k]={x:q.x+9*Math.sin(t*1.7+s),y:q.y+7*Math.cos(t*1.3+s*2)}});return out}
+function anBuild(els){
+ const ACT=['jug','cam','ent','com','ata'],init={},kind={},col={},tracks={},pos={},zon=[],conos=[],metas=[];
+ els.forEach((e,i)=>{const k=String(i),p={x:e.x||0,y:e.y||0};
+  if(ACT.includes(e.t)||e.t==='bal'){init[k]=p;pos[k]={...p};kind[k]=e.t==='bal'?'b':'a';col[k]=e.t==='jug'?e.c||'x':e.t}
+  else if(e.t==='zon')zon.push(e);else if(e.t==='con'||e.t==='pic'||e.t==='aro')conos.push(p);else if(e.t==='por'||e.t==='min'||(e.t==='img'&&/^(porteria|mini)/.test(e.k||'')))metas.push(p);});
+ const arrows=els.map((e,i)=>({e,i})).filter(o=>o.e.t==='fle');
+ let keys=Object.keys(init);const actors=()=>keys.filter(k=>kind[k]==='a'),balls=()=>keys.filter(k=>kind[k]==='b');
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const clamp=(p,B)=>({x:Math.max(B.x0,Math.min(B.x1,p.x)),y:Math.max(B.y0,Math.min(B.y1,p.y))});
+ const nearest=(p,list,r,not)=>{let b=null,bd=r;list.forEach(k=>{if(k===not)return;const d=dist(pos[k],p);if(d<=bd){bd=d;b=k}});return b};
+ let gi=0;const ghost=(kd,p,g)=>{const k='h'+(gi++);init[k]={x:p.x,y:p.y};pos[k]={x:p.x,y:p.y};kind[k]=kd;col[k]='g';keys.push(k);g.keys.push(k);return k};
+ const add=(k,s,d,to,c)=>{to={x:Math.max(24,Math.min(1310,to.x)),y:Math.max(24,Math.min(726,to.y))};(tracks[k]=tracks[k]||[]).push({s,d,from:{...pos[k]},to:{x:to.x,y:to.y},c});pos[k]={x:to.x,y:to.y}};
+ const BOFF={x:24,y:13},withBall=p=>({x:p.x+BOFF.x,y:p.y+BOFF.y});
+
+ /* grupos de juego: cada campo o zona funciona por separado */
+ const par={};keys.forEach(k=>par[k]=k);const fd=k=>par[k]===k?k:(par[k]=fd(par[k]));const join=(a,b)=>{par[fd(a)]=fd(b)};
+ keys.forEach((a,i)=>keys.slice(i+1).forEach(b=>{if(dist(init[a],init[b])<250)join(a,b)}));
+ arrows.forEach(o=>{const a=nearest({x:o.e.x1,y:o.e.y1},keys,120),b=nearest({x:o.e.x2,y:o.e.y2},keys,120);if(a&&b)join(a,b)});
+ const gm={};keys.forEach(k=>(gm[fd(k)]=gm[fd(k)]||[]).push(k));let groups=Object.values(gm).map(ks=>({keys:ks}));
+ const ctr=g=>({x:g.keys.reduce((s,k)=>s+init[k].x,0)/g.keys.length,y:g.keys.reduce((s,k)=>s+init[k].y,0)/g.keys.length});
+ const nA=g=>g.keys.filter(k=>kind[k]==='a').length;
+ for(let again=true;again;){again=false;for(const g of groups){if(nA(g)>=2||groups.length<2)continue;let best=null,bd=480;groups.forEach(h=>{if(h===g)return;const d=Math.min(...g.keys.flatMap(a=>h.keys.map(b=>dist(init[a],init[b]))));if(d<bd){bd=d;best=h}});if(best){best.keys.push(...g.keys);groups=groups.filter(h=>h!==g);again=true;break}}}
+ if(!groups.length)groups=[{keys:[]}];
+ groups.forEach(g=>{const xs=g.keys.map(k=>init[k].x),ys=g.keys.map(k=>init[k].y);
+  let B=g.keys.length?{x0:Math.min(...xs)-70,x1:Math.max(...xs)+70,y0:Math.min(...ys)-70,y1:Math.max(...ys)+70}:{x0:40,x1:1294,y0:40,y1:710};
+  const c=g.keys.length?ctr(g):{x:667,y:375};const z=zon.find(z=>Math.abs(c.x-z.x)<(z.w||300)/2&&Math.abs(c.y-z.y)<(z.h||200)/2);
+  if(z){const w=(z.w||300)/2-22,h=(z.h||200)/2-22;B={x0:Math.min(B.x0+40,z.x-w),x1:Math.max(B.x1-40,z.x+w),y0:Math.min(B.y0+40,z.y-h),y1:Math.max(B.y1-40,z.y+h)}}
+  g.B={x0:Math.max(30,B.x0),x1:Math.min(1304,B.x1),y0:Math.max(30,B.y0),y1:Math.min(720,B.y1)};g.c=c;
+  g.conos=conos.filter(p=>p.x>g.B.x0-60&&p.x<g.B.x1+60&&p.y>g.B.y0-60&&p.y<g.B.y1+60);
+  g.metas=metas.filter(p=>dist(p,c)<520);g.n=0;g.last={};g.poss=null});
+ const groupAt=p=>{let b=groups[0],bd=1e9;groups.forEach(g=>g.keys.forEach(k=>{const d=dist(init[k],p);if(d<bd){bd=d;b=g}}));return b};
+ const isGK=k=>(col[k]==='verde'&&metas.some(m=>dist(init[k],m)<130));
+ const team=(a,b)=>col[a]===col[b]||col[a]==='com'||col[b]==='com'||(isGK(a)&&col[b]!=='lima')||(isGK(b)&&col[a]!=='lima');
+ const holderOf=g=>{const bk=g.keys.find(k=>kind[k]==='b');if(!bk)return null;const h=nearest(pos[bk],g.keys.filter(k=>kind[k]==='a'&&col[k]!=='ent'),60);return h};
+
+ /* sitio nuevo alrededor de la posición de partida, sin amontonarse */
+ function spot(g,k,r,s){const h=init[k]||pos[k];let best=null,bs=-1;for(let i=0;i<6;i++){const an=rnd()*6.283,m=r*(.55+.45*rnd());const p=clamp({x:h.x+Math.cos(an)*m,y:h.y+Math.sin(an)*m},g.B);
+   let sc=Math.min(90,...g.keys.filter(q=>q!==k&&kind[q]==='a').map(q=>dist(pos[q],p)));sc+=Math.min(40,dist(pos[k],p))*.6;if(sc>bs){bs=sc;best=p}}return best}
+ /* movimiento sin balón: apoyos, presión, coberturas y portero */
+ function offball(g,s,d,busy,ballTo,poss){const rest=g.keys.filter(k=>kind[k]==='a'&&!busy.has(k));
+  let press=null;if(ballTo&&poss){const opp=rest.filter(k=>col[k]!=='ent'&&!isGK(k)&&!team(k,poss));press=nearest(ballTo,opp,1e9)}
+  rest.forEach(k=>{let to;
+   if(col[k]==='ent')to={x:init[k].x+(rnd()-.5)*26,y:init[k].y+(rnd()-.5)*18};
+   else if(isGK(k)){const h=init[k],m=metas.slice().sort((a,b)=>dist(a,h)-dist(b,h))[0],v=m&&Math.abs(m.y-h.y)>Math.abs(m.x-h.x),b=ballTo||pos[k],f=z=>Math.max(-55,Math.min(55,z*.35))+(rnd()-.5)*14;to=v?{x:h.x+f(b.x-h.x),y:h.y+(rnd()-.5)*12}:{x:h.x+(rnd()-.5)*12,y:h.y+f(b.y-h.y)}}
+   else if(k===press){const dd=dist(pos[k],ballTo)||1,u=Math.max(0,dd-48)/dd;to=clamp({x:pos[k].x+(ballTo.x-pos[k].x)*u*.85,y:pos[k].y+(ballTo.y-pos[k].y)*u*.85},g.B)}
+   else if(ballTo&&poss&&!team(k,poss)){const p=spot(g,k,45);to=clamp({x:p.x*.72+ballTo.x*.28,y:p.y*.72+ballTo.y*.28},g.B)}
+   else to=spot(g,k,poss?70:60);
+   add(k,s+rnd()*.12,d*.9,to)})}
+
+ /* 1. las flechas del dibujo, en orden */
+ const phases=[];let t=0,cur=null;const cola=[];
+ arrows.forEach(o=>{const e=o.e,st=e.st||'solida',a={x:e.x1,y:e.y1},b={x:e.x2,y:e.y2},g=groupAt(a);
+  const acts=g.keys.filter(k=>kind[k]==='a'&&col[k]!=='ent'),bls=g.keys.filter(k=>kind[k]==='b');
+  let A=nearest(a,acts,90)||nearest(a,acts,170);const R=nearest(b,acts,75,A);
+  let bk=A?nearest(pos[A],bls,75):null;if(!bk)bk=nearest(a,bls,90);
+  const dribble=st==='onda'||st==='zig';const hasB=bls.length>0||(!balls().length&&st==='punteada'&&!!R);
+  const pass=!dribble&&hasB&&(st==='punteada'||(!!bk&&!!R&&!!A&&team(A,R)));
+  const c=st==='curva'?{x:(a.x+b.x)/2-(b.y-a.y)*.35,y:(a.y+b.y)/2+(b.x-a.x)*.35}:null;
+  const L=dist(a,b),m={i:o.i,g,a,b,c,pass,dribble,A,R,bk};
+  if(pass){if(!m.bk)m.bk=nearest(a,bls,500)||ghost('b',a,g)}
+  else if(!m.A){if(m.bk&&!dribble){m.pass=true}else m.A=ghost('a',a,g)}
+  m.d=Math.max(.7,L/(m.pass?430:dribble?210:250));
+  const usa=[m.A,m.pass?m.bk:null,m.pass?m.R:null].filter(Boolean);
+  if(!cur||usa.some(k=>cur.used.has(k))){cur={used:new Set(),mv:[]};cola.push(cur)}
+  usa.forEach(k=>cur.used.add(k));cur.mv.push(m)});
+ cola.forEach(F=>{const dur=Math.max(...F.mv.map(m=>m.d)),busy=new Set(),gs=new Map(),arr=[];
+  F.mv.forEach(m=>{const g=m.g;arr.push(m.i);
+   if(m.pass){const bk=m.bk;if(dist(pos[bk],m.a)>70&&m.A)add(bk,t,.25,withBall(pos[m.A]));
+    let R=m.R;const acts=g.keys.filter(k=>kind[k]==='a'&&col[k]!=='ent'&&!isGK(k)&&k!==m.A&&!busy.has(k));
+    if(!R)R=nearest(m.b,m.A?acts.filter(k=>team(k,m.A)):acts,330);
+    if(R){add(R,t,m.d,clamp(m.b,{x0:30,x1:1304,y0:30,y1:720}));busy.add(R);add(bk,t+.25,m.d,withBall(m.b),m.c)}else add(bk,t,m.d,m.b,m.c);
+    if(m.A&&!F.mv.some(x=>!x.pass&&x.A===m.A)){add(m.A,t+.3,m.d,spot(g,m.A,55));busy.add(m.A)}
+    gs.set(g,{to:m.b,poss:R||m.A})}
+   else{const from={...pos[m.A]},mine=m.bk&&dist(pos[m.bk],from)<75?m.bk:(m.dribble?nearest(from,g.keys.filter(k=>kind[k]==='b'),140):null);
+    add(m.A,t,m.d,m.b,m.c);busy.add(m.A);if(mine)add(mine,t,m.d,withBall(m.b),m.c);
+    if(!gs.has(g))gs.set(g,{to:mine?m.b:null,poss:mine?m.A:null})}});
+  groups.forEach(g=>{const i=gs.get(g)||{};const bk=g.keys.find(k=>kind[k]==='b');
+   offball(g,t,dur+.2,busy,i.to||(bk?pos[bk]:null),i.poss||holderOf(g))});
+  phases.push({s:t,dur:dur+.25,arrows:arr});t+=dur+.45});
+
+ /* 2. el ejercicio continúa hasta completarlo con todos */
+ const T=Math.min(30,Math.max(14,t+7));
+ groups.forEach((g,gn)=>{let s=t;const acts=g.keys.filter(k=>kind[k]==='a'&&col[k]!=='ent'),bls=g.keys.filter(k=>kind[k]==='b');
+  if(!acts.length){return}
+  const own=bls.length>=2&&bls.length>=acts.length*.7;
+  const unicos=g.conos.filter((p,i)=>g.conos.findIndex(q=>dist(p,q)<30)===i);
+  const colores=new Set(acts.filter(k=>!isGK(k)).map(k=>col[k]));
+  if(own){const pairs=[],free=[...bls];acts.forEach(k=>{const b=nearest(pos[k],free,1e9);if(b){free.splice(free.indexOf(b),1);pairs.push([k,b])}});
+   while(s<T){const d=1.05,busy=new Set();pairs.forEach(([k,b])=>{const to=spot(g,k,110);if(dist(pos[b],withBall(pos[k]))>30)add(b,s,.2,withBall(pos[k]));add(k,s,d,to);add(b,s+.22,d-.1,withBall(to));busy.add(k)});offball(g,s,d,busy,null,null);s+=d+.1}return}
+  if(unicos.length>=5&&colores.size<=1&&acts.length<=unicos.length&&!arrows.length){
+   /* circuito: salen por turnos y recorren los conos */
+   const orden=[];let p=pos[acts[0]];const rest=[...unicos];while(rest.length){let i=0;rest.forEach((q,j)=>{if(dist(p,q)<dist(p,rest[i]))i=j});p=rest.splice(i,1)[0];orden.push(p)}
+   let fin=s;acts.forEach((k,n)=>{let u=s+n*1.1,lado=1;const b=nearest(pos[k],bls,70);const go=to=>{const d=Math.max(.35,dist(pos[k],to)/270);add(k,u,d,to);if(b)add(b,u,d,withBall(to));u+=d};
+    while(u<T){orden.forEach(c=>{go({x:c.x+26*lado,y:c.y+14*lado});lado=-lado});go(init[k]);u+=.3}fin=Math.max(fin,u)});return}
+  if(bls.length&&acts.length>1){
+   const bk=bls[0];let h=holderOf(g);if(!h){h=nearest(pos[bk],acts,1e9);add(h,s,.7,{x:pos[bk].x-BOFF.x,y:pos[bk].y-BOFF.y});s+=.8}
+   else if(dist(pos[bk],withBall(pos[h]))>30){add(bk,s,.25,withBall(pos[h]));s+=.25}
+   const recv={};let prev=null,n=arrows.length&&g.metas.length?4:0;const n1=acts.filter(k=>team(k,h)).length,n2=acts.length-n1;
+   while(s<T){n++;let mates=acts.filter(k=>k!==h&&team(k,h));const campo=mates.filter(k=>!isGK(k));if(campo.length)mates=campo;
+    const rivales=acts.filter(k=>!team(k,h));
+    if(!mates.length&&rivales.length&&!isGK(h)){ /* duelo: encara, el rival sale a por él y vuelven a empezar */
+     const rv=nearest(pos[h],rivales,1e9),a0=init[h],d0=init[rv],dx=d0.x-a0.x,dy=d0.y-a0.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,lado=n%2?1:-1;
+     const go=(to,d,def)=>{add(h,s,d,to);add(bk,s,d,withBall(to));add(rv,s+.1,d,def);offball(g,s,d,new Set([h,rv]),to,h);s+=d+.12};
+     const amago={x:a0.x+dx*.6-uy*55*lado,y:a0.y+dy*.6+ux*55*lado};go(amago,1,{x:amago.x+ux*55,y:amago.y+uy*55});
+     const sale={x:a0.x+dx*1.5+uy*75*lado,y:a0.y+dy*1.5-ux*75*lado};go(sale,1,{x:sale.x-ux*45,y:sale.y-uy*45});go(a0,1.4,d0);continue}
+    const goal=g.metas.length&&!isGK(h)&&n%5===0?g.metas.slice().sort((a,b)=>dist(pos[h],b)-dist(pos[h],a))[colores.size>1&&col[h]==='lima'?g.metas.length-1:0]:null;
+    if(goal){const d=Math.max(.5,dist(pos[h],goal)/620),busy=new Set([h]);add(bk,s,d,goal);add(h,s,d,spot(g,h,70));offball(g,s,d+.2,busy,goal,h);s+=d+.45;
+     const nx=nearest(goal,acts.filter(isGK),260)||acts.slice().sort((a,b)=>(recv[a]||0)-(recv[b]||0))[0];add(bk,s,.6,withBall(pos[nx]));offball(g,s,.6,new Set(),pos[nx],nx);s+=.75;h=nx;prev=null;continue}
+    let tg;if(mates.length){tg=mates.slice().sort((a,b)=>((recv[a]||0)*260+(a===prev?200:0)+Math.abs(dist(pos[a],pos[h])-220)*.5)-((recv[b]||0)*260+(b===prev?200:0)+Math.abs(dist(pos[b],pos[h])-220)*.5))[0]}
+    else tg=nearest(pos[h],acts,1e9,h);
+    recv[tg]=(recv[tg]||0)+1;const meet=spot(g,tg,55),d=Math.max(.55,dist(pos[h],meet)/440);
+    const passer=h;add(tg,s,d,meet);add(bk,s,d,withBall(meet));add(passer,s+.1,d+.25,isGK(passer)?init[passer]:spot(g,passer,85));
+    offball(g,s,d+.3,new Set([tg,passer]),meet,tg);s+=d+.12;
+    add(bk,s,.3,withBall(pos[tg]));s+=.34;prev=passer;h=tg;
+    if(n%7===0&&colores.size>1&&n2>=n1&&n2>1){const riv=nearest(pos[h],acts.filter(k=>!team(k,h)),1e9);if(riv){add(riv,s,.6,{x:pos[bk].x-BOFF.x,y:pos[bk].y-BOFF.y});offball(g,s,.6,new Set([riv]),pos[bk],riv);s+=.7;h=riv;prev=null}}}
+   return}
+  if(bls.length){const k=acts[0],bk=bls[0];add(bk,s,.3,withBall(pos[k]));s+=.3;while(s<T){const to=spot(g,k,150);add(k,s,1.1,to);add(bk,s,1.1,withBall(to));s+=1.2}return}
+  /* sin balón: idas y vueltas; quien no tiene flecha imita al compañero más cercano */
+  const vec={};arrows.forEach(o=>{const e=o.e,k=nearest({x:e.x1,y:e.y1},acts.filter(q=>!vec[q]),1e9);if(k&&dist(init[k],{x:e.x1,y:e.y1})<120)vec[k]={x:e.x2-e.x1,y:e.y2-e.y1}});
+  const con=Object.keys(vec);acts.forEach(k=>{if(vec[k])return;const m=nearest(init[k],con,1e9);vec[k]=m?vec[m]:{x:g.c.x<667?110:-110,y:0}});
+  let v=0;while(s<T){const lat=v%4>=2;acts.forEach((k,i)=>{const h=init[k],w=vec[k];const to=v%2?h:clamp(lat?{x:h.x-w.y*.7,y:h.y+w.x*.7}:{x:h.x+w.x,y:h.y+w.y},{x0:30,x1:1304,y0:30,y1:720});add(k,s+(con.length?0:(i%3)*.15),.95,to)});s+=1.3;v++}});
+ /* entrenadores sin grupo de juego y balones de reserva quedan en su sitio */
+ let total=t;Object.values(tracks).forEach(l=>l.forEach(m=>total=Math.max(total,m.s+m.d)));
+ if(total&&!phases.length)phases.push({s:0,dur:total,arrows:[]});
+ return{init,kind,phases,tracks,total}}
+function anPos(A,time){const out={};Object.keys(A.init).forEach(k=>{let p=A.init[k];for(const m of A.tracks[k]||[]){if(time<m.s)break;if(time>=m.s+m.d){p=m.to;continue}let u=(time-m.s)/m.d;u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;const f=m.from,o=m.to;if(m.c){const a=1-u;p={x:a*a*f.x+2*a*u*m.c.x+u*u*o.x,y:a*a*f.y+2*a*u*m.c.y+u*u*o.y}}else p={x:f.x+(o.x-f.x)*u,y:f.y+(o.y-f.y)*u}}out[k]=p});return out}
 function anLoop(now){if(!document.getElementById('anSv'))return;const dt=(now-AN.last)/1000;AN.last=now;if(AN.run){AN.t+=dt*AN.sp;if(AN.t>AN.A.total+1)AN.t=0}
  const P=anPos(AN.A,AN.t);Object.keys(P).forEach(k=>{if(/^[gh]/.test(k)){const g=document.getElementById('anGh'+k);if(g)g.setAttribute('transform',`translate(${P[k].x},${P[k].y})`);return}const e=AN.els[k],g=AN.svg.querySelector(`[data-i="${k}"]`);if(g)g.setAttribute('transform',`translate(${P[k].x},${P[k].y}) rotate(${e.r||0}) scale(${e.s||1})`)});
  AN.A.phases.forEach(ph=>{const act=AN.t>=ph.s&&AN.t<=ph.s+ph.dur+.35;ph.arrows.forEach(i=>{const a=AN.svg.querySelector(`[data-i="${i}"]`);if(a)a.style.opacity=act?'1':'.25'})});AN.raf=requestAnimationFrame(anLoop)}
 function anPlay(){AN.run=!AN.run;document.getElementById('anPl').textContent=AN.run?'Pausar':'Reproducir'}
 function anReset(){AN.t=0}
 function anim(k){const T=D.tar&&D.tar[k];if(!T||!T.x)return;const A=anBuild(T.x);if(!A.phases.length){toast('Esta tarea no tiene movimientos para animar');return}
- cierra();document.body.insertAdjacentHTML('beforeend',`<div class="mod" id="mod" onclick="if(event.target===this)anStop()"><div><h3>${esc(T.t||'Animación')}</h3><div id="anSv">${svgTarea(T.x,T.f||'medio','an_',-1)}</div><p class="muted sm">Animación orientativa construida con las flechas del dibujo.</p><div class="row"><button type="button" class="btn" id="anPl" onclick="anPlay()">Pausar</button><button type="button" class="btn alt" onclick="anReset()">Reiniciar</button><select id="anSp" onchange="AN.sp=+this.value"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></div><div class="row"><button type="button" class="btn alt" onclick="anStop()">Cerrar</button></div></div></div>`);
+ cierra();document.body.insertAdjacentHTML('beforeend',`<div class="mod" id="mod" onclick="if(event.target===this)anStop()"><div><h3>${esc(T.t||'Animación')}</h3><div id="anSv">${svgTarea(T.x,T.f||'medio','an_',-1)}</div><p class="muted sm">Animación orientativa: sigue las flechas en orden y completa el ejercicio con todos los jugadores.</p><div class="row"><button type="button" class="btn" id="anPl" onclick="anPlay()">Pausar</button><button type="button" class="btn alt" onclick="anReset()">Reiniciar</button><select id="anSp" onchange="AN.sp=+this.value"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></div><div class="row"><button type="button" class="btn alt" onclick="anStop()">Cerrar</button></div></div></div>`);
  const svg=document.querySelector('#anSv svg');Object.keys(A.init).filter(q=>/^[gh]/.test(q)).forEach(q=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle'),b=A.kind[q]==='b';c.setAttribute('r',b?'11':'14');c.setAttribute('fill',b?'#fff':'#0f766e');c.setAttribute('stroke',b?'#111':'#fff');c.setAttribute('stroke-width','3');c.id='anGh'+q;svg.appendChild(c)});
  AN.A=A;AN.els=T.x;AN.t=0;AN.sp=1;AN.run=true;AN.last=performance.now();AN.svg=svg;cancelAnimationFrame(AN.raf);AN.raf=requestAnimationFrame(anLoop)}
 function anStop(){cancelAnimationFrame(AN.raf);cierra()}
@@ -372,10 +483,10 @@ function pEl(e,i){
  if(e.t==='f'){const d=e.st==='carrera'?'stroke-dasharray="9 7"':e.st==='conduccion'?'stroke-dasharray="2 6" stroke-linecap="round"':'';return`<g data-i="${i}" style="cursor:grab"><line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="22"/><line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#fff" stroke-width="${e.st==='conduccion'?5:3}" ${d} marker-end="url(#ah)"/></g>`}
  return''}
 function pSvg(els,id_,st){return`<svg class="tsvg" ${id_?`id="${id_}"`:''} viewBox="0 0 600 400" style="${st||'width:100%;height:auto;'}display:block;border-radius:12px;touch-action:none;background:#2f8f46"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#fff"/></marker></defs>${pPitch()}${els.map((e,i)=>e.t==='f'?pEl(e,i):'').join('')}${els.map((e,i)=>e.t!=='f'?pEl(e,i):'').join('')}</svg>`}
-function pMap(els){return els.map(e=>e.t==='p'?{t:'jug',x:e.x*TK,y:e.y*TK}:e.t==='b'?{t:'bal',x:e.x*TK,y:e.y*TK}:e.t==='f'?{t:'fle',st:e.st==='carrera'?'punteada':e.st==='conduccion'?'onda':'solida',x1:e.x1*TK,y1:e.y1*TK,x2:e.x2*TK,y2:e.y2*TK}:{t:'x'})}
+function pMap(els){return els.map(e=>e.t==='p'?{t:'jug',x:e.x*TK,y:e.y*TK}:e.t==='b'?{t:'bal',x:e.x*TK,y:e.y*TK}:e.t==='f'?{t:'fle',st:e.st==='carrera'?'solida':e.st==='conduccion'?'onda':'punteada',x1:e.x1*TK,y1:e.y1*TK,x2:e.x2*TK,y2:e.y2*TK}:{t:'x'})}
 window.vTac=function(){const L=D.ta||[];return`<button class="btn alt" style="margin-bottom:12px" onclick="ir('inicio')">&larr; Inicio</button><h2 style="margin:0 0 12px">Tácticas</h2>${L.length?L.map((t,i)=>`<div class="card ptc"><div class="pth"><h3 style="margin:0">${esc(t.n)}</h3>${t.f?`<span class="ptf">${esc(t.f)}</span>`:''}</div><div class="ptw">${pSvg(t.e||[])}</div>${t.d?`<p class="muted" style="margin:10px 0 0;font-size:14px">${esc(t.d)}</p>`:''}<div class="ptb"><button type="button" class="btn" onclick="ptHoriz(${i})">Ver en horizontal</button><button type="button" class="btn alt" onclick="ptAnim(${i})">Animar</button></div></div>`).join(''):'<div class="card"><p class="muted" style="margin:0">Tu entrenador aún no ha compartido tácticas.</p></div>'}`};
 window.ptAnim=function(i,els){const t=(D.ta||[])[i];if(!t)return;const E=els||t.e||[];const A=anBuild(pMap(E));if(!A.phases.length){toast('Esta táctica no tiene flechas para animar');return}
- cierra();document.body.insertAdjacentHTML('beforeend',`<div class="mod" id="mod" onclick="if(event.target===this)anStop()"><div><h3>${esc(t.n)}</h3><div id="anSv">${pSvg(E,'')}</div><p class="muted sm">Animación orientativa construida con las flechas del dibujo.</p><div class="row"><button type="button" class="btn" id="anPl" onclick="anPlay()">Pausar</button><button type="button" class="btn alt" onclick="anReset()">Reiniciar</button><select id="anSp" onchange="AN.sp=+this.value"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></div><div class="row"><button type="button" class="btn alt" onclick="anStop()">Cerrar</button></div></div></div>`);
+ cierra();document.body.insertAdjacentHTML('beforeend',`<div class="mod" id="mod" onclick="if(event.target===this)anStop()"><div><h3>${esc(t.n)}</h3><div id="anSv">${pSvg(E,'')}</div><p class="muted sm">Animación orientativa: sigue las flechas en orden y completa el ejercicio con todos los jugadores.</p><div class="row"><button type="button" class="btn" id="anPl" onclick="anPlay()">Pausar</button><button type="button" class="btn alt" onclick="anReset()">Reiniciar</button><select id="anSp" onchange="AN.sp=+this.value"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></div><div class="row"><button type="button" class="btn alt" onclick="anStop()">Cerrar</button></div></div></div>`);
  const svg=document.querySelector('#anSv svg');Object.keys(A.init).filter(q=>/^[gh]/.test(q)).forEach(q=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle'),b=A.kind[q]==='b';c.setAttribute('r',b?'11':'14');c.setAttribute('fill',b?'#fff':'#0f766e');c.setAttribute('stroke',b?'#111':'#fff');c.setAttribute('stroke-width','3');c.id='anGh'+q;svg.appendChild(c)});
  AN.A=A;AN.els=pMap(E);AN.rel=1/TK;AN.t=0;AN.sp=1;AN.run=true;AN.last=performance.now();AN.svg=svg;cancelAnimationFrame(AN.raf);AN.raf=requestAnimationFrame(anLoop)};
 anLoop=function(now){if(!document.getElementById('anSv'))return;const dt=(now-AN.last)/1000;AN.last=now;if(AN.run){AN.t+=dt*AN.sp;if(AN.t>AN.A.total+1)AN.t=0}

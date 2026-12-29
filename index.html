@@ -3827,4 +3827,48 @@ html[data-theme=dark] body:has(#gdc) #app#app#app#app#app#app .jgtl.jgtl>div :is
  addEventListener('resize',fit);
 })();
 </script>
+<style id="mc202">
+html body #miniCal>.mcCal>div:nth-child(2){font-weight:700}
+html body #miniCal>.mcCal>div:nth-child(3){grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important;text-align:left!important}
+html body #miniCal .mcCal button.mcD{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;min-width:0;width:100%;min-height:86px!important;height:auto!important;margin:0!important;padding:4px 3px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:transparent!important;color:var(--text,inherit)!important;box-shadow:none!important;font:inherit;text-align:left;cursor:pointer;overflow:hidden;white-space:normal}
+html body #miniCal .mcCal button.mcD.lleno{background:color-mix(in srgb,#0f766e 14%,transparent)!important}
+html body #miniCal .mcCal button.mcD.hoy{border-color:#0f766e!important;border-width:2px!important}
+html body #miniCal .mcCal button.mcD.sel{outline:3px solid #14b8a6;outline-offset:-3px}
+.mcD>b{font-size:14px;line-height:1;padding:0 2px}
+.mcD>span{display:block;min-width:0;border-radius:6px;padding:2px 3px;font-size:11px;line-height:1.2;background:#d5f5ef;color:#0b4f4a}
+.mcD>span.p{background:#ffe4e6;color:#9f1239}
+.mcD>span>strong{display:block;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden}
+.mcD>span>em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;overflow-wrap:anywhere}
+.mcD>small{font-size:11px;padding:0 2px;color:var(--muted)}
+@media screen and (min-width:1100px){.mcD>span>em{display:block;hyphens:auto}}
+@media screen and (max-width:600px){
+html body #miniCal .mcCal button.mcD{min-height:70px!important;padding:3px 1px!important;border-radius:7px!important}
+.mcD>span{padding:2px 1px;font-size:9px;border-radius:4px}.mcD>span>strong{font-size:9.5px}
+}
+@media screen and (min-width:1100px){
+html body #app:has(#miniCal){max-width:1560px!important}
+html body #miniCal:has(>.mcCal){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start}
+#miniCal>.mcTar{grid-column:1;grid-row:1;min-width:0}
+html body #miniCal>.mcTar div[style*="min(260px"]{grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr))!important}
+#miniCal>.mcCal{grid-column:2;grid-row:1;min-width:0;position:sticky;top:80px;border-left:1px solid var(--line);padding-left:20px}
+#miniCal>.mcTar>:first-child{margin-top:0!important;padding-top:0!important;border-top:0!important}
+}
+</style>
+<script>
+/* v202: tareas del día a la izquierda y calendario con lo que hay en cada día a la derecha */
+(()=>{const _m=window.mcRender;
+ const chip=(c,a,t)=>`<span class="${c}"><strong>${esc(a)}</strong><em>${esc(t)}</em></span>`;
+ const celdas=c=>{c.querySelectorAll('button[onclick^="mcSel"]').forEach(x=>{const f=x.getAttribute('onclick').slice(7,17);
+  const E=(S.partidos||[]).filter(p=>p.fecha===f).map(p=>chip('p',p.hora||'Partido',(p.sede==='fuera'?'@ ':'vs ')+(p.rival||'')))
+   .concat((S.sesiones||[]).filter(s=>s.fecha===f).sort((a,b)=>(a.hora||'')<(b.hora||'')?-1:1).map(s=>chip('s',s.hora||'Sesión',s.obj||'Sesión')));
+  x.removeAttribute('style');x.className='mcD'+(E.length?' lleno':'')+(f===MC.sel?' sel':'')+(f===todayS()?' hoy':'');
+  x.innerHTML=`<b>${+f.slice(8)}</b>`+E.slice(0,3).join('')+(E.length>3?`<small>+${E.length-3} más</small>`:'')})};
+ window.mcRender=function(){_m.apply(this,arguments);const b=document.getElementById('miniCal');if(!b||b.querySelector(':scope>.mcCal')||b.children.length<5)return;
+  const c=document.createElement('div'),t=document.createElement('div');c.className='mcCal';t.className='mcTar';const h=[...b.children];c.append(...h.slice(0,4));t.append(...h.slice(4));b.append(c,t);celdas(c)};
+ /* al tocar un día, sus sesiones quedan a la vista */
+ const _s=window.mcSel;window.mcSel=function(f){_s.apply(this,arguments);const t=document.querySelector('#miniCal>.mcTar');if(!t)return;
+  const h=document.querySelector('.topbar'),hb=h?h.getBoundingClientRect().bottom:0,alto=(hb>0&&hb<innerHeight/3?hb:0)+12,y=t.getBoundingClientRect().top;
+  if(y<alto||y>innerHeight*.4)scrollTo({top:scrollY+y-alto,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+ if(document.getElementById('miniCal'))window.mcRender()})();
+</script>
 </body></html>
